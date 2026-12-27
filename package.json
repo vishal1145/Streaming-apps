@@ -1,0 +1,50 @@
+{
+  "name": "kissa-originals",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Kissa Originals streaming platform: one repo, a backend, a viewer frontend and an admin console that each install on their own, and one set of rules for all three.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "npm install && npm --prefix backend install && npm --prefix frontend install && npm --prefix admin install",
+    "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/",
+    "lint:fix": "eslint . --fix --cache --cache-location node_modules/.cache/eslint/",
+    "format": "prettier --write . \"!frontend/src/contract\"",
+    "format:check": "prettier --check . \"!frontend/src/contract\"",
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck && npm --prefix admin run typecheck",
+    "check:circular": "madge --circular --extensions ts --ts-config backend/tsconfig.json backend/src && madge --circular --extensions ts,tsx --ts-config frontend/tsconfig.json frontend/src && madge --circular --extensions ts,tsx --ts-config admin/tsconfig.json admin/src",
+    "check:scopes": "node .github/scripts/check-scopes.mjs",
+    "test": "npm --prefix backend test && npm --prefix frontend test && npm --prefix admin test",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build && npm --prefix admin run build",
+    "verify": "npm run lint && npm run format:check && npm run check:scopes && npm run typecheck && npm run check:circular && npm test && npm run build",
+    "prepare": "husky",
+    "commitlint": "commitlint --edit"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
+    "@next/eslint-plugin-next": "^16.5.3",
+    "eslint": "^9.39.5",
+    "eslint-import-resolver-typescript": "^3.10.1",
+    "eslint-plugin-better-tailwindcss": "^4.12.0",
+    "eslint-plugin-boundaries": "^5.4.0",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "globals": "^17.15.1",
+    "husky": "^9.1.7",
+    "madge": "^8.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "prettier": {
+    "printWidth": 120,
+    "trailingComma": "all",
+    "endOfLine": "lf"
+  }
+}

@@ -1,0 +1,15 @@
+export const APP_ROUTES = {
+  dashboard: "/",
+  signIn: "/sign-in",
+  titles: "/titles",
+  uploads: "/uploads",
+  categories: "/categories",
+  homeRows: "/home-rows",
+  comments: "/comments",
+  viewers: "/viewers",
+  admins: "/admins",
+  reports: "/reports",
+  jobs: "/jobs",
+  auditLog: "/audit-log",
+  settings: "/settings",
+};

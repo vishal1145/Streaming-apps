@@ -1,0 +1,66 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            frontend/package-lock.json
+            admin/package-lock.json
+      - name: Install the shared tooling
+        run: npm ci
+      - name: Install the backend
+        run: npm ci --prefix backend
+      - name: Install the frontend
+        run: npm ci --prefix frontend
+      - name: Install the admin console
+        run: npm ci --prefix admin
+      - name: Lint all three sides with the shared rules
+        run: npm run lint
+      - name: Formatting
+        run: npm run format:check
+      - name: Commit scopes match the PR title scopes
+        run: npm run check:scopes
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Circular dependency check
+        run: npm run check:circular
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  contract-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - run: npm ci --prefix backend
+      - run: npm ci --prefix frontend
+      - name: Write the API description from the backend
+        run: npm --prefix backend run contract:write
+      - name: Regenerate the frontend types from it
+        run: npm --prefix frontend run contract:generate
+      - name: Fail if the committed contract is out of date
+        run: |
+          git add --intent-to-add frontend/src/contract
+          if ! git diff --exit-code frontend/src/contract; then
+            echo "::error::The API contract is stale. Run 'npm --prefix backend run contract:write' and 'npm --prefix frontend run contract:generate', then commit the result."
+            exit 1
+          fi

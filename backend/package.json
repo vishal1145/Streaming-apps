@@ -1,0 +1,59 @@
+{
+  "name": "kissa-backend",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Kissa Originals API, transcoding worker and scheduler.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/apps/api.ts",
+    "dev:worker": "tsx watch --env-file=.env src/apps/worker.ts",
+    "dev:scheduler": "tsx watch --env-file=.env src/apps/scheduler.ts",
+    "build": "tsup",
+    "start": "node --env-file=.env dist/api.js",
+    "start:worker": "node --env-file=.env dist/worker.js",
+    "start:scheduler": "node --env-file=.env dist/scheduler.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "contract:write": "tsx scripts/writeContract.ts",
+    "prisma:validate": "prisma validate",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy",
+    "prisma:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@bull-board/api": "^9.15.1",
+    "@bull-board/fastify": "^9.15.1",
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/rate-limit": "^11.3.1",
+    "@fastify/swagger": "^9.10.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@tus/file-store": "^2.1.4",
+    "@tus/server": "^2.4.9",
+    "bullmq": "^6.9.2",
+    "fastify": "^5.12.10",
+    "fastify-type-provider-zod": "^7.0.0",
+    "ioredis": "^6.2.0",
+    "nodemailer": "^11.4.0",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "dotenv": "^18.0.10",
+    "pino-pretty": "^13.2.0",
+    "prisma": "^7.10.1",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

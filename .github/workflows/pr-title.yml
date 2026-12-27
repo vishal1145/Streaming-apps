@@ -1,0 +1,127 @@
+name: PR Title
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+permissions:
+  pull-requests: read
+jobs:
+  lint-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            refactor
+            perf
+            docs
+            test
+            style
+            build
+            ci
+            chore
+            revert
+            wip
+          scopes: |
+            backend
+            frontend
+            auth
+            catalog
+            upload
+            transcoding
+            playback
+            history
+            browse
+            player
+            admin
+            dashboard
+            titles
+            uploads
+            categories
+            home-rows
+            comments
+            viewers
+            admins
+            reports
+            jobs
+            audit-log
+            settings
+            api
+            service
+            repository
+            jobs
+            schemas
+            queries
+            mutations
+            hooks
+            components
+            lib
+            store
+            types
+            pages
+            worker
+            scheduler
+            prisma
+            contract
+            infra
+            platform-config
+            platform-database
+            platform-queue
+            platform-storage
+            platform-mail
+            platform-http
+            platform-logging
+            core-auth
+            core-config
+            core-error
+            core-http
+            core-network
+            core-query
+            core-storage
+            core-theme
+            core-validation
+            core-rbac
+            core-navigation
+            entities
+            modules
+            layouts
+            shared-components
+            shared-constants
+            shared-lib
+            shared-types
+            app
+            routing
+            proxy
+            providers
+            layout
+            platform
+            core
+            shared
+            ci
+            cd
+            deps
+            build
+            release
+            lint
+            format
+            test
+            e2e
+            docs
+            env
+            git
+            husky
+            eslint
+            tsconfig
+            tailwind
+            config
+            security
+            a11y
+            seo
+            perf
+            styles
+          requireScope: false
+          subjectPattern: "^(?![A-Z]).+$"
+          subjectPatternError: "Subject must start lowercase, e.g. 'add resume from last position'."
