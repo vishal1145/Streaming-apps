@@ -1,0 +1,22 @@
+model HomeRow {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  name       String
+  kind       HomeRowKind
+  categoryId String?     @map("category_id") @db.Uuid
+  position   Int         @default(0)
+  isVisible  Boolean     @default(true) @map("is_visible")
+
+  category Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  titles   HomeRowTitle[]
+
+  @@index([position])
+  @@map("home_rows")
+}
+
+enum HomeRowKind {
+  HAND_PICKED
+  CATEGORY
+  TRENDING
+  NEWEST
+  CONTINUE_WATCHING
+}

@@ -1,0 +1,13 @@
+model VideoRendition {
+  id           String @id @default(uuid(7)) @db.Uuid
+  videoId      String @map("video_id") @db.Uuid
+  heightPixels Int    @map("height_pixels")
+  bitrateKbps  Int    @map("bitrate_kbps")
+  playlistPath String @map("playlist_path")
+  sizeBytes    BigInt @map("size_bytes")
+
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@unique([videoId, heightPixels])
+  @@map("video_renditions")
+}

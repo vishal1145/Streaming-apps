@@ -1,13 +1,59 @@
 @import "tailwindcss";
 
+@custom-variant light (&:where(.light, .light *));
+
 @theme {
-  --color-ground: #09090a;
-  --color-panel: #131316;
-  --color-tile: #232327;
-  --color-tile-raised: #2e2e33;
-  --color-soft: #b9b9c0;
   --color-accent: #ff7a59;
-  --font-sans: Figtree, system-ui, sans-serif;
+  --color-accent-strong: #f0623d;
+}
+
+@theme inline {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-anton), Impact, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-tile: var(--tile);
+  --color-raised: var(--raised);
+  --color-strong: var(--strong);
+  --color-inverse: var(--inverse);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+}
+
+:root {
+  --glow: #8a4a26;
+  --ground: #12100d;
+  --panel: #1a1714;
+  --tile: #27221d;
+  --raised: #342d26;
+  --strong: #f7f0e6;
+  --inverse: #17120e;
+  --soft: #b9ad9f;
+  --line: rgb(247 240 230 / 0.1);
+  --ok: #5fd38d;
+  --warn: #f2b84b;
+  --bad: #ff6f61;
+  --glow-share: 30%;
+}
+
+.light {
+  --glow: #f2b98a;
+  --ground: #f6f0e6;
+  --panel: #fffaf2;
+  --tile: #f3eadc;
+  --raised: #e8dccb;
+  --strong: #2a2019;
+  --inverse: #fffaf2;
+  --soft: #6b5d50;
+  --line: rgb(42 32 25 / 0.12);
+  --ok: #1f7a3d;
+  --warn: #955a00;
+  --bad: #bf3a2b;
+  --glow-share: 34%;
 }
 
 html,
@@ -18,7 +64,7 @@ body {
 @property --tint {
   syntax: "<color>";
   inherits: true;
-  initial-value: #1f5a63;
+  initial-value: #8a4a26;
 }
 
 :root {
@@ -28,9 +74,34 @@ body {
 body {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--tint) 38%, var(--color-ground)) 0,
-    color-mix(in srgb, var(--tint) 15%, var(--color-ground)) 46%
+    color-mix(in srgb, var(--glow) var(--glow-share), var(--ground)) 0,
+    var(--ground) 46%
   );
-  color: #fff;
+  background-attachment: fixed;
+  color: var(--strong);
   font-family: var(--font-sans);
+}
+
+.shelf-rail {
+  scrollbar-width: none;
+}
+
+.shelf-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.shimmer {
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+  }
 }

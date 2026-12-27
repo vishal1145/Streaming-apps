@@ -18,12 +18,20 @@ const ADMIN_SOURCE = ["admin/src/**/*.{ts,tsx}"];
 const REACT_SOURCE = [...FRONTEND_SOURCE, ...ADMIN_SOURCE];
 const ALL_SOURCE = [...BACKEND_SOURCE, ...FRONTEND_SOURCE, ...ADMIN_SOURCE];
 const ADMIN_PAGES = ["admin/src/modules/**/pages/**/*.tsx"];
-const TEST_FILES = ["**/__tests__/**", "**/*.test.*", "frontend/src/test/**", "backend/test/**", "admin/test/**"];
-const TYPE_FILES = ["**/types/**", "**/*.d.ts"];
+const TEST_FILES = ["**/__tests__/**", "**/*.test.*", "frontend/src/test/**", "admin/test/**"];
+const TYPE_FILES = ["**/types/**", "**/interfaces/**", "**/*.d.ts"];
 
 const TYPES_LIVE_IN_TYPES = [
-  { selector: "TSTypeAliasDeclaration", message: "Declare types in the area's types/ folder, not in a code file." },
-  { selector: "TSInterfaceDeclaration", message: "Declare types in the area's types/ folder, not in a code file." },
+  {
+    selector: "TSTypeAliasDeclaration",
+    message:
+      "Declare a data shape in the area's types/ folder and a contract in its interfaces/ folder, not in a code file.",
+  },
+  {
+    selector: "TSInterfaceDeclaration",
+    message:
+      "Declare a data shape in the area's types/ folder and a contract in its interfaces/ folder, not in a code file.",
+  },
 ];
 
 const PRIVATE_NAMES_START_WITH_UNDERSCORE = [
@@ -140,7 +148,7 @@ const eslintConfig = [
       "frontend/public/**",
       "frontend/src/contract/generated/**",
       "frontend/next-env.d.ts",
-      "backend/src/platform/database/generated/**",
+      "backend/src/core/database/generated/**",
       "Claude outputs/**",
     ],
   },
@@ -234,8 +242,8 @@ const eslintConfig = [
         { type: "admin-layouts", pattern: "admin/src/layouts", mode: "folder" },
         { type: "admin-entity", pattern: "admin/src/entities/*", mode: "folder", capture: ["name"] },
         { type: "admin-module", pattern: "admin/src/modules/*", mode: "folder", capture: ["name"] },
-        { type: "backend-apps", pattern: "backend/src/apps", mode: "folder" },
-        { type: "backend-platform", pattern: "backend/src/platform", mode: "folder" },
+        { type: "backend-app", pattern: "backend/src/app", mode: "folder" },
+        { type: "backend-core", pattern: "backend/src/core", mode: "folder" },
         { type: "backend-shared", pattern: "backend/src/shared", mode: "folder" },
         { type: "backend-feature", pattern: "backend/src/features/*", mode: "folder", capture: ["name"] },
       ],
@@ -315,9 +323,9 @@ const eslintConfig = [
             { from: "admin-entity", allow: ["admin-entity", "admin-core", "admin-shared"] },
             { from: "admin-core", allow: ["admin-core"] },
             { from: "admin-shared", allow: ["admin-shared"] },
-            { from: "backend-apps", allow: ["backend-apps", "backend-feature", "backend-platform", "backend-shared"] },
-            { from: "backend-feature", allow: ["backend-feature", "backend-platform", "backend-shared"] },
-            { from: "backend-platform", allow: ["backend-platform", "backend-shared"] },
+            { from: "backend-app", allow: ["backend-app", "backend-feature", "backend-core", "backend-shared"] },
+            { from: "backend-feature", allow: ["backend-feature", "backend-core", "backend-shared"] },
+            { from: "backend-core", allow: ["backend-core", "backend-shared"] },
             { from: "backend-shared", allow: ["backend-shared"] },
           ],
         },
@@ -339,8 +347,8 @@ const eslintConfig = [
                 "admin-core",
                 "admin-shared",
                 "admin-layouts",
-                "backend-apps",
-                "backend-platform",
+                "backend-app",
+                "backend-core",
                 "backend-shared",
               ],
               allow: "**",
@@ -424,16 +432,16 @@ const eslintConfig = [
 
   {
     files: BACKEND_SOURCE,
-    ignores: ["backend/src/features/*/repository/**", "backend/src/platform/database/**"],
+    ignores: ["backend/src/features/*/*Repository.ts", "backend/src/core/database/**"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
-          paths: [{ name: "@prisma/client", message: "Only a feature's repository/ folder talks to the database." }],
+          paths: [{ name: "@prisma/client", message: "Only a feature's Repository file talks to the database." }],
           patterns: [
             {
-              group: ["**/platform/database/generated/**"],
-              message: "Only a feature's repository/ folder talks to the database.",
+              group: ["**/core/database/generated/**"],
+              message: "Only a feature's Repository file talks to the database.",
             },
           ],
         },

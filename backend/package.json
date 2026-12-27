@@ -8,9 +8,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "tsx watch --env-file=.env src/apps/api.ts",
-    "dev:worker": "tsx watch --env-file=.env src/apps/worker.ts",
-    "dev:scheduler": "tsx watch --env-file=.env src/apps/scheduler.ts",
+    "dev": "tsx watch --env-file=.env src/app/api.ts",
+    "dev:worker": "tsx watch --env-file=.env src/app/worker.ts",
+    "dev:scheduler": "tsx watch --env-file=.env src/app/scheduler.ts",
     "build": "tsup",
     "start": "node --env-file=.env dist/api.js",
     "start:worker": "node --env-file=.env dist/worker.js",
@@ -19,16 +19,19 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "contract:write": "tsx scripts/writeContract.ts",
-    "prisma:validate": "prisma validate",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev",
-    "prisma:deploy": "prisma migrate deploy",
-    "prisma:studio": "prisma studio"
+    "postinstall": "prisma generate --config prisma7.config.ts",
+    "prisma:validate": "prisma validate --config prisma7.config.ts",
+    "prisma:generate": "prisma generate --config prisma7.config.ts",
+    "prisma:migrate": "prisma migrate dev --config prisma7.config.ts",
+    "prisma:deploy": "prisma migrate deploy --config prisma7.config.ts",
+    "prisma:studio": "prisma studio --config prisma7.config.ts"
   },
   "dependencies": {
     "@bull-board/api": "^9.15.1",
     "@bull-board/fastify": "^9.15.1",
     "@fastify/cookie": "^11.1.6",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/helmet": "^13.2.1",
     "@fastify/rate-limit": "^11.3.1",
     "@fastify/swagger": "^9.10.0",
     "@prisma/adapter-pg": "^7.10.1",

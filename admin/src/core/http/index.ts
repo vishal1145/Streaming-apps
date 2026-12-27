@@ -1,2 +1,3 @@
 export { httpClient } from "./httpClient";
-export type { RequestOptions } from "./types/request";
+export { withQuery } from "./withQuery";
+export type { QueryValues, RequestOptions } from "./types/request";

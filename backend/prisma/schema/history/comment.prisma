@@ -1,0 +1,21 @@
+model Comment {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  titleId   String        @map("title_id") @db.Uuid
+  userId    String        @map("user_id") @db.Uuid
+  body      String
+  status    CommentStatus @default(VISIBLE)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  title   Title           @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reports CommentReport[]
+
+  @@index([titleId, createdAt])
+  @@index([userId])
+  @@map("comments")
+}
+
+enum CommentStatus {
+  VISIBLE
+  HIDDEN
+}

@@ -1,0 +1,11 @@
+model Category {
+  id       String @id @default(uuid(7)) @db.Uuid
+  slug     String @unique
+  name     String
+  position Int    @default(0)
+
+  titles   TitleCategory[]
+  homeRows HomeRow[]
+
+  @@map("categories")
+}

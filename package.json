@@ -13,7 +13,7 @@
     "format": "prettier --write . \"!frontend/src/contract\"",
     "format:check": "prettier --check . \"!frontend/src/contract\"",
     "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck && npm --prefix admin run typecheck",
-    "check:circular": "madge --circular --extensions ts --ts-config backend/tsconfig.json backend/src && madge --circular --extensions ts,tsx --ts-config frontend/tsconfig.json frontend/src && madge --circular --extensions ts,tsx --ts-config admin/tsconfig.json admin/src",
+    "check:circular": "madge --circular --extensions ts --ts-config backend/tsconfig.json --exclude \"core/database/generated\" backend/src && madge --circular --extensions ts,tsx --ts-config frontend/tsconfig.json frontend/src && madge --circular --extensions ts,tsx --ts-config admin/tsconfig.json admin/src",
     "check:scopes": "node .github/scripts/check-scopes.mjs",
     "test": "npm --prefix backend test && npm --prefix frontend test && npm --prefix admin test",
     "build": "npm --prefix backend run build && npm --prefix frontend run build && npm --prefix admin run build",

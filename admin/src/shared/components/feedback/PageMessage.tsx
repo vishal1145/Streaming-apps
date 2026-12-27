@@ -7,7 +7,7 @@ export function PageMessage({ text, tone = "plain", onRetry }: PageMessageProps)
     <div className="surface-card flex flex-col items-center gap-3 px-5 py-12 text-center">
       <p
         role={tone === "error" ? "alert" : undefined}
-        className={classNames("text-sm", tone === "error" ? "text-rose-600 dark:text-rose-400" : "text-zinc-500")}
+        className={classNames("text-sm", tone === "error" ? "text-bad" : "text-soft")}
       >
         {text}
       </p>

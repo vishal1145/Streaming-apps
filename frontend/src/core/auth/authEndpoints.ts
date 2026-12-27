@@ -4,4 +4,5 @@ export const AUTH_ENDPOINTS = {
   requestCode: "/auth/email/request-code",
   verifyCode: "/auth/email/verify-code",
   googleStart: "/auth/google/start",
+  options: "/auth/options",
 };

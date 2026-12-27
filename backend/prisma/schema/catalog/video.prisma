@@ -1,0 +1,39 @@
+model Video {
+  id              String      @id @default(uuid(7)) @db.Uuid
+  titleId         String      @map("title_id") @db.Uuid
+  seasonId        String?     @map("season_id") @db.Uuid
+  kind            VideoKind
+  name            String
+  episodeNumber   Int?        @map("episode_number")
+  durationSeconds Int         @default(0) @map("duration_seconds")
+  status          VideoStatus @default(WAITING_FOR_FILE)
+  needsAccount    Boolean     @default(true) @map("needs_account")
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz
+
+  title         Title           @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  season        Season?         @relation(fields: [seasonId], references: [id], onDelete: SetNull)
+  renditions    VideoRendition[]
+  subtitles     Subtitle[]
+  scenes        Scene[]
+  uploads       Upload[]
+  transcodeJobs TranscodeJob[]
+  watchProgress WatchProgress[]
+  watchSessions WatchSession[]
+
+  @@index([titleId])
+  @@index([seasonId, episodeNumber])
+  @@map("videos")
+}
+
+enum VideoKind {
+  FEATURE
+  EPISODE
+  TRAILER
+}
+
+enum VideoStatus {
+  WAITING_FOR_FILE
+  PROCESSING
+  READY
+  FAILED
+}

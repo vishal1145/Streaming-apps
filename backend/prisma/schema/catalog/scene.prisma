@@ -1,0 +1,11 @@
+model Scene {
+  id              String @id @default(uuid(7)) @db.Uuid
+  videoId         String @map("video_id") @db.Uuid
+  name            String
+  startsAtSeconds Int    @map("starts_at_seconds")
+
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@index([videoId, startsAtSeconds])
+  @@map("scenes")
+}

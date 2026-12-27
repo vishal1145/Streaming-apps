@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { createApi } from "@/apps/createApi";
-import { loadEnv } from "@/platform/config";
+import { createApi } from "@/app/createApi";
+import { loadEnv } from "@/core/config";
 
 const CONTRACT_PATH = resolve(import.meta.dirname, "../../frontend/src/contract/openapi/openapi.json");
 

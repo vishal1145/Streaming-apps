@@ -1,0 +1,27 @@
+model TranscodeJob {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  videoId         String    @map("video_id") @db.Uuid
+  uploadId        String    @map("upload_id") @db.Uuid
+  status          JobStatus @default(QUEUED)
+  currentStep     String    @default("upload") @map("current_step")
+  progressPercent Int       @default(0) @map("progress_percent")
+  attempts        Int       @default(0)
+  failureReason   String?   @map("failure_reason")
+  startedAt       DateTime? @map("started_at") @db.Timestamptz
+  finishedAt      DateTime? @map("finished_at") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  video  Video  @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  upload Upload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([videoId])
+  @@map("transcode_jobs")
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+}

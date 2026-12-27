@@ -1,0 +1,12 @@
+model Season {
+  id      String  @id @default(uuid(7)) @db.Uuid
+  titleId String  @map("title_id") @db.Uuid
+  number  Int
+  name    String?
+
+  title  Title   @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  videos Video[]
+
+  @@unique([titleId, number])
+  @@map("seasons")
+}

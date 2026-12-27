@@ -1,0 +1,11 @@
+model TitleCategory {
+  titleId    String @map("title_id") @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+
+  title    Title    @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([titleId, categoryId])
+  @@index([categoryId])
+  @@map("title_categories")
+}

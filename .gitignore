@@ -10,7 +10,7 @@ coverage
 next-env.d.ts
 *.tsbuildinfo
 .eslintcache
-backend/src/platform/database/generated
+backend/src/core/database/generated
 backend/data
 Claude outputs
 .DS_Store

@@ -4,9 +4,18 @@ import { PUBLIC_ENV } from "@/core/config/publicEnv";
 import { ApiError } from "@/core/error-handling/ApiError";
 import type { RequestOptions } from "./types/request";
 
-const _NO_CONTENT_STATUS = 204;
 const _UNAUTHENTICATED_STATUS = 401;
 const _JSON_HEADERS = { "Content-Type": "application/json" };
+
+async function _readBody(reply: Response): Promise<unknown> {
+  const text = await reply.text();
+  if (text.length === 0) return undefined;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return text;
+  }
+}
 
 function _endSessionIfExpired(status: number): void {
   const isSignedIn = useSessionStore.getState().status === "signedIn";
@@ -27,8 +36,7 @@ async function _send(method: string, path: string, options: RequestOptions = {})
     _endSessionIfExpired(reply.status);
     throw new ApiError(reply.status, await reply.text());
   }
-  if (reply.status === _NO_CONTENT_STATUS) return undefined;
-  return reply.json();
+  return _readBody(reply);
 }
 
 export const httpClient = {

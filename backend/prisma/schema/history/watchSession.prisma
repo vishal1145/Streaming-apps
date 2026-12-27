@@ -1,0 +1,16 @@
+model WatchSession {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  videoId        String   @map("video_id") @db.Uuid
+  userId         String?  @map("user_id") @db.Uuid
+  watchedSeconds Int      @default(0) @map("watched_seconds")
+  startedAt      DateTime @default(now()) @map("started_at") @db.Timestamptz
+  lastBeatAt     DateTime @default(now()) @map("last_beat_at") @db.Timestamptz
+
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  user  User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([startedAt])
+  @@index([lastBeatAt])
+  @@index([videoId])
+  @@map("watch_sessions")
+}

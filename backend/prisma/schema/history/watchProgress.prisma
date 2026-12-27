@@ -1,0 +1,14 @@
+model WatchProgress {
+  userId          String   @map("user_id") @db.Uuid
+  videoId         String   @map("video_id") @db.Uuid
+  positionSeconds Int      @map("position_seconds")
+  isFinished      Boolean  @default(false) @map("is_finished")
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@id([userId, videoId])
+  @@index([userId, updatedAt])
+  @@map("watch_progress")
+}

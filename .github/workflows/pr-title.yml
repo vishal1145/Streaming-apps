@@ -67,13 +67,10 @@ jobs:
             prisma
             contract
             infra
-            platform-config
-            platform-database
-            platform-queue
-            platform-storage
-            platform-mail
-            platform-http
-            platform-logging
+            core-database
+            core-queue
+            core-mail
+            core-logging
             core-auth
             core-config
             core-error
@@ -97,7 +94,6 @@ jobs:
             proxy
             providers
             layout
-            platform
             core
             shared
             ci

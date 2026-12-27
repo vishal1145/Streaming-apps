@@ -1,0 +1,42 @@
+model Title {
+  id                 String      @id @default(uuid(7)) @db.Uuid
+  slug               String      @unique
+  name               String
+  kind               TitleKind
+  status             TitleStatus @default(DRAFT)
+  openingLine        String      @default("") @map("opening_line")
+  synopsis           String      @default("")
+  language           String
+  themeColor         String      @default("#8a4a26") @map("theme_color")
+  posterPath         String?     @map("poster_path")
+  posterFocusPercent Int         @default(50) @map("poster_focus_percent")
+  backdropPath       String?     @map("backdrop_path")
+  releaseYear        Int?        @map("release_year")
+  publishedAt        DateTime?   @map("published_at") @db.Timestamptz
+  createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+
+  seasons     Season[]
+  videos      Video[]
+  categories  TitleCategory[]
+  homeRows    HomeRowTitle[]
+  myListItems MyListItem[]
+  likes       TitleLike[]
+  comments    Comment[]
+
+  @@index([status, publishedAt])
+  @@index([kind])
+  @@map("titles")
+}
+
+enum TitleKind {
+  FILM
+  SERIES
+  SHORT
+}
+
+enum TitleStatus {
+  DRAFT
+  LIVE
+  HIDDEN
+}

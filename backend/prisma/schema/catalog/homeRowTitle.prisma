@@ -1,0 +1,12 @@
+model HomeRowTitle {
+  homeRowId String @map("home_row_id") @db.Uuid
+  titleId   String @map("title_id") @db.Uuid
+  position  Int    @default(0)
+
+  homeRow HomeRow @relation(fields: [homeRowId], references: [id], onDelete: Cascade)
+  title   Title   @relation(fields: [titleId], references: [id], onDelete: Cascade)
+
+  @@id([homeRowId, titleId])
+  @@index([titleId])
+  @@map("home_row_titles")
+}

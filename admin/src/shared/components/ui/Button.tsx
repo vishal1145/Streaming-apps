@@ -3,15 +3,17 @@ import type { ButtonProps, ButtonSize, ButtonTone } from "@/shared/types";
 
 const _CLASS_BY_TONE: Record<ButtonTone, string> = {
   primary: "bg-accent text-ink-950 hover:bg-accent-strong focus-visible:outline-accent",
-  neutral:
-    "border border-zinc-200 bg-zinc-100 text-zinc-800 hover:border-zinc-300 hover:bg-zinc-200 focus-visible:outline-zinc-400 dark:border-white/10 dark:bg-white/4 dark:text-zinc-200 dark:hover:border-white/20 dark:hover:bg-white/9",
-  danger: "bg-rose-600 text-white hover:bg-rose-500 focus-visible:outline-rose-400",
+  solid: "bg-strong text-inverse hover:opacity-90 focus-visible:outline-strong",
+  neutral: "bg-tile text-strong hover:bg-raised focus-visible:outline-soft",
+  ghost: "text-soft hover:bg-tile hover:text-strong focus-visible:outline-soft",
+  outline: "border border-line text-strong hover:bg-tile focus-visible:outline-soft",
+  danger: "bg-bad text-inverse hover:opacity-90 focus-visible:outline-bad",
 };
 
 const _CLASS_BY_SIZE: Record<ButtonSize, string> = {
-  sm: "h-8 gap-1.5 px-3 text-xs",
-  md: "h-10 gap-2 px-4 text-sm",
-  lg: "h-11 gap-2 px-4 text-sm font-semibold",
+  sm: "h-8 gap-1.5 px-3.5 text-xs",
+  md: "h-10 gap-2 px-5 text-sm",
+  lg: "h-12 gap-2 px-6 text-sm",
 };
 
 export function Button({
@@ -27,7 +29,7 @@ export function Button({
   return (
     <button
       className={classNames(
-        "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg font-medium whitespace-nowrap transition-colors duration-200",
+        "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap transition duration-200",
         "focus-visible:outline-2 focus-visible:outline-offset-2",
         "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
         _CLASS_BY_SIZE[size],

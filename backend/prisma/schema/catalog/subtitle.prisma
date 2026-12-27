@@ -1,0 +1,12 @@
+model Subtitle {
+  id       String @id @default(uuid(7)) @db.Uuid
+  videoId  String @map("video_id") @db.Uuid
+  language String
+  label    String
+  filePath String @map("file_path")
+
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@unique([videoId, language])
+  @@map("subtitles")
+}

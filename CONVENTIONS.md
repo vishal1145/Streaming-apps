@@ -54,9 +54,7 @@ Pick the **most specific** scope that fits. The one list is in `commitlint.confi
 
 **Backend apps and data** — `worker`, `scheduler`, `prisma`, `contract`, `infra`
 
-**Backend platform** — `platform`, `platform-config`, `platform-database`, `platform-queue`, `platform-storage`, `platform-mail`, `platform-http`, `platform-logging`
-
-**Frontend and admin core** — `core`, `core-auth`, `core-config`, `core-error`, `core-http`, `core-navigation`, `core-network`, `core-query`, `core-rbac`, `core-storage`, `core-theme`, `core-validation`
+**Core (all three sides)** — `core`, `core-auth`, `core-config`, `core-database`, `core-error`, `core-http`, `core-logging`, `core-mail`, `core-navigation`, `core-network`, `core-query`, `core-queue`, `core-rbac`, `core-storage`, `core-theme`, `core-validation`
 
 **Admin structure** — `entities`, `modules`, `layouts`
 
@@ -67,7 +65,7 @@ Pick the **most specific** scope that fits. The one list is in `commitlint.confi
 **Cross-cutting / tooling** — `ci`, `cd`, `deps`, `build`, `release`, `lint`, `format`, `test`, `e2e`, `docs`, `env`, `git`, `husky`, `eslint`, `tsconfig`, `tailwind`, `config`, `security`, `a11y`, `seo`, `perf`, `styles`
 
 > Rule of thumb: touching one feature → use that feature's scope (`feat(playback): …`).
-> Touching plumbing → `platform-queue`, `core-http`, etc. Touching a whole side → `backend` or `frontend`.
+> Touching plumbing → `core-queue`, `core-http`, etc. Touching a whole side → `backend` or `frontend`.
 
 ## 4. Breaking changes
 
@@ -143,8 +141,8 @@ Long-lived: `main` (production), `develop` (integration).
 | feature public API                   | one `index.ts` per feature                                                         | `features/player/index.ts`                        |
 | admin module definition              | `<name>Module.ts`: routes, menu entry, icon and capability in one object           | `dashboardModule.ts`                              |
 | query results in components          | `<thing>Query`                                                                     | `titlesQuery`                                     |
-| types                                | `types/` folder per feature (and per `core/`, `platform/`, `shared/`, `app/` area) | `player/types/models.ts`, `player/types/props.ts` |
-| tests                                | co-located `__tests__/*.test.ts(x)`; backend integration tests in `backend/test/`  | `validateServerData.test.ts`                      |
+| types                                | `types/` folder per feature (and per `core/`, `shared/`, `app/` area)              | `player/types/models.ts`, `player/types/props.ts` |
+| tests                                | co-located `__tests__/*.test.ts(x)` beside the code they test, on all three sides  | `validateServerData.test.ts`                      |
 | component props                      | `<Component>Props`, in `types/props.ts`                                            | `MiniPlayerProps`                                 |
 | fixed-value constants                | `SCREAMING_SNAKE_CASE` + kind suffix (`_CLASS`, `_MS`, `_PX`, `_KEY`, `_ENDPOINT`) | `STALE_AFTER_MS`                                  |
 | module-private values (not exported) | `_` prefix                                                                         | `_HEALTH_ENDPOINT`, `_send`                       |
@@ -183,7 +181,7 @@ Code should read like plain sentences. A good name makes a comment unnecessary.
 **Junk**
 
 - Delete code for response shapes the backend never sends, parameters nobody passes, and exports nobody imports.
-- Before adding a helper, check whether `shared/`, `core/`, `platform/` or the feature that owns the data already has one.
+- Before adding a helper, check whether `shared/`, `core/` or the feature that owns the data already has one.
 
 **Server calls (frontend)**
 
@@ -199,7 +197,7 @@ Code should read like plain sentences. A good name makes a comment unnecessary.
 
 **Database (backend)**
 
-- Only a feature's `repository/` folder (and `platform/database/`) imports the Prisma client. Routes call a service; a service calls a repository.
+- Only a feature's `<name>Repository.ts` file (and `core/database/`) imports the Prisma client. Routes call a service; a service calls a repository.
 
 ## 12. What is enforced, and where
 
@@ -237,9 +235,9 @@ Imports only point downwards. A feature is imported only through its `index.ts`.
 **Backend** (`backend/src`)
 
 ```
-apps      →  features, platform, shared
-features  →  features (via index.ts), platform, shared
-platform  →  platform, shared
+app       →  features, core, shared
+features  →  features (via index.ts), core, shared
+core      →  core, shared
 shared    →  shared
 ```
 

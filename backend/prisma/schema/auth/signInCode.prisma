@@ -1,0 +1,13 @@
+model SignInCode {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  email        String
+  codeHash     String    @map("code_hash")
+  attemptsLeft Int       @map("attempts_left")
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz
+  usedAt       DateTime? @map("used_at") @db.Timestamptz
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([email])
+  @@index([expiresAt])
+  @@map("sign_in_codes")
+}
