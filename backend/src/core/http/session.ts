@@ -1,21 +1,23 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import type { Env } from "@/core/config";
+import { env } from "@/core/config";
 import { daysInSeconds } from "@/shared/lib";
-import type { SessionResolver } from "./interfaces/SessionResolver";
-import type { ApiServer } from "./types/server";
 
 export const SESSION_COOKIE = "kissa_session";
 
-function _cookieRules(env: Env) {
-  return { httpOnly: true, sameSite: "lax" as const, secure: env.NODE_ENV === "production", path: "/", signed: true };
+const _COOKIE_RULES = {
+  httpOnly: true,
+  sameSite: "lax",
+  secure: env.NODE_ENV === "production",
+  path: "/",
+  signed: true,
+} as const;
+
+export function setSessionCookie(reply: FastifyReply, sessionToken: string): void {
+  reply.setCookie(SESSION_COOKIE, sessionToken, { ..._COOKIE_RULES, maxAge: daysInSeconds(env.SESSION_DAYS) });
 }
 
-export function setSessionCookie(reply: FastifyReply, sessionToken: string, env: Env): void {
-  reply.setCookie(SESSION_COOKIE, sessionToken, { ..._cookieRules(env), maxAge: daysInSeconds(env.SESSION_DAYS) });
-}
-
-export function clearSessionCookie(reply: FastifyReply, env: Env): void {
-  reply.clearCookie(SESSION_COOKIE, _cookieRules(env));
+export function clearSessionCookie(reply: FastifyReply): void {
+  reply.clearCookie(SESSION_COOKIE, _COOKIE_RULES);
 }
 
 export function readSessionToken(request: FastifyRequest): string | null {
@@ -23,14 +25,4 @@ export function readSessionToken(request: FastifyRequest): string | null {
   if (signedCookie === undefined) return null;
   const cookie = request.unsignCookie(signedCookie);
   return cookie.valid ? cookie.value : null;
-}
-
-export function registerSession(server: ApiServer, resolveSession: SessionResolver | undefined): void {
-  server.decorateRequest("session", null);
-  if (resolveSession === undefined) return;
-
-  server.addHook("onRequest", async function identifyCaller(request) {
-    const sessionToken = readSessionToken(request);
-    request.session = sessionToken === null ? null : await resolveSession(sessionToken);
-  });
 }

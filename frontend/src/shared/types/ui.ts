@@ -6,12 +6,16 @@ export type ButtonTone = "solid" | "accent" | "quiet" | "ghost" | "outline";
 
 export type ButtonSize = "sm" | "md" | "lg";
 
-export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+export type ButtonLook = Readonly<{
   tone?: ButtonTone;
   size?: ButtonSize;
   isFullWidth?: boolean;
-  isBusy?: boolean;
-};
+  className?: string;
+}>;
+
+export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & ButtonLook & { isBusy?: boolean };
+
+export type ButtonLinkProps = ButtonLook & Readonly<{ href: string; leavesTheApp?: boolean; children: ReactNode }>;
 
 export type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { label: string };
 

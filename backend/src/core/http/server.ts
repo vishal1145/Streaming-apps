@@ -1,28 +1,24 @@
 import { randomUUID } from "node:crypto";
 import fastifySwagger from "@fastify/swagger";
-import Fastify from "fastify";
+import Fastify, { type FastifyBaseLogger } from "fastify";
 import {
   jsonSchemaTransform,
   serializerCompiler,
   validatorCompiler,
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
-import type { Env } from "@/core/config";
+import { env } from "@/core/config";
 import { sendErrorReply, sendUnknownAddressReply } from "@/core/error-handling";
-import { loggerOptions } from "@/core/logging";
-import { healthRoutes } from "./healthRoutes";
-import { registerSecurity } from "./security";
-import { registerSession } from "./session";
-import type { ApiServer, ServerOptions } from "./types/server";
+import { logger } from "@/core/logging";
+import type { ApiServer } from "./types/server";
 
-const _API_TITLE = "Kissa Originals API";
-const _API_VERSION = "0.1.0";
 const _LARGEST_JSON_BODY_BYTES = 1_048_576;
+const _API_DESCRIPTION = { info: { title: "Kissa Originals API", version: "0.1.0" } };
 const _STOP_SIGNALS = ["SIGINT", "SIGTERM"] as const;
 
-export async function buildServer(env: Env, options: ServerOptions = {}): Promise<ApiServer> {
-  const server = Fastify({
-    logger: env.NODE_ENV === "test" ? false : loggerOptions(env),
+export function createServer(): ApiServer {
+  const server: ApiServer = Fastify({
+    loggerInstance: logger as FastifyBaseLogger,
     trustProxy: env.TRUST_PROXY,
     bodyLimit: _LARGEST_JSON_BODY_BYTES,
     genReqId: () => randomUUID(),
@@ -30,18 +26,17 @@ export async function buildServer(env: Env, options: ServerOptions = {}): Promis
 
   server.setValidatorCompiler(validatorCompiler);
   server.setSerializerCompiler(serializerCompiler);
+  server.decorateRequest("session", null);
+  return server;
+}
+
+export function addErrorReplies(server: ApiServer): void {
   server.setErrorHandler((error, request, reply) => sendErrorReply(error, request, reply));
   server.setNotFoundHandler((request, reply) => sendUnknownAddressReply(request, reply));
-  await registerSecurity(server, env);
-  registerSession(server, options.resolveSession);
+}
 
-  await server.register(fastifySwagger, {
-    openapi: { info: { title: _API_TITLE, version: _API_VERSION } },
-    transform: jsonSchemaTransform,
-  });
-  await server.register(healthRoutes);
-
-  return server;
+export async function addApiDescription(server: ApiServer): Promise<void> {
+  await server.register(fastifySwagger, { openapi: _API_DESCRIPTION, transform: jsonSchemaTransform });
 }
 
 export function closeOnStopSignal(server: ApiServer): void {

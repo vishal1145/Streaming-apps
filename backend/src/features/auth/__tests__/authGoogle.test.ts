@@ -1,14 +1,15 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createApi } from "@/app/createApi";
-import { createFakeApiParts } from "@/app/__tests__/support/fakeApiParts";
-import { loadEnv } from "@/core/config";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { buildServer } from "@/app/buildServer";
+import { env } from "@/core/config";
 import type { ApiServer } from "@/core/http";
 import { codeChallengeOf } from "@/shared/lib";
+import { forgetEverything, readGoogleLinkCount, readSessions } from "./support/fakeAuthRepository";
+import { answerAsGoogle } from "./support/fakeGoogle";
 
-const ENV = loadEnv({ NODE_ENV: "test" });
+vi.mock("../authRepository", () => import("./support/fakeAuthRepository"));
 
 let server: ApiServer;
-let fake: ReturnType<typeof createFakeApiParts>;
+let google: ReturnType<typeof answerAsGoogle>;
 
 async function startAtGoogle(destination?: string) {
   const reply = await server.inject({
@@ -17,8 +18,9 @@ async function startAtGoogle(destination?: string) {
     query: destination ? { destination } : {},
   });
   const ticket = reply.cookies.find((cookie) => cookie.name === "kissa_google");
-  const state = new URL(reply.headers.location as string).searchParams.get("state") ?? "";
-  return { reply, state, cookies: { kissa_google: ticket?.value ?? "" } };
+  const consent = new URL(reply.headers.location as string).searchParams;
+  const state = consent.get("state") ?? "";
+  return { reply, state, codeChallenge: consent.get("code_challenge"), cookies: { kissa_google: ticket?.value ?? "" } };
 }
 
 function returnFromGoogle(state: string, cookies: Record<string, string>, code = "google-code") {
@@ -26,22 +28,26 @@ function returnFromGoogle(state: string, cookies: Record<string, string>, code =
 }
 
 beforeEach(async () => {
-  fake = createFakeApiParts();
-  server = await createApi(ENV, fake.parts);
+  env.GOOGLE_CLIENT_ID = "test-client";
+  env.GOOGLE_CLIENT_SECRET = "test-secret";
+  forgetEverything();
+  google = answerAsGoogle();
+  server = await buildServer();
   await server.ready();
 });
 
 afterEach(async () => {
   await server.close();
+  vi.unstubAllGlobals();
 });
 
 describe("sign-in options", () => {
   it("offers Google only when it is set up", async () => {
     const withGoogle = await server.inject({ method: "GET", url: "/auth/options" });
-    const bareServer = await createApi(ENV, { ...fake.parts, googleIdentity: null });
-    const withoutGoogle = await bareServer.inject({ method: "GET", url: "/auth/options" });
-    const start = await bareServer.inject({ method: "GET", url: "/auth/google/start" });
-    await bareServer.close();
+    env.GOOGLE_CLIENT_ID = undefined;
+    env.GOOGLE_CLIENT_SECRET = undefined;
+    const withoutGoogle = await server.inject({ method: "GET", url: "/auth/options" });
+    const start = await server.inject({ method: "GET", url: "/auth/google/start" });
 
     expect(withGoogle.json()).toEqual({ googleSignIn: true });
     expect(withoutGoogle.json()).toEqual({ googleSignIn: false });
@@ -62,7 +68,7 @@ describe("signing in with Google", () => {
   });
 
   it("signs the visitor in when Google sends them back, and proves it asked", async () => {
-    const { state, cookies } = await startAtGoogle();
+    const { state, cookies, codeChallenge } = await startAtGoogle();
     const reply = await returnFromGoogle(state, cookies);
     const sessionCookie = reply.cookies.find((cookie) => cookie.name === "kissa_session");
     const session = await server.inject({
@@ -72,16 +78,16 @@ describe("signing in with Google", () => {
     });
 
     expect(reply.statusCode).toBe(302);
-    expect(reply.headers.location).toBe(ENV.WEB_ORIGIN);
+    expect(reply.headers.location).toBe(env.WEB_ORIGIN);
     expect(session.json().user).toMatchObject({ email: "google.viewer@example.com", displayName: "Google Viewer" });
-    expect(codeChallengeOf(fake.google.lastCodeVerifier)).toBe(fake.google.lastCodeChallenge);
+    expect(codeChallengeOf(google.lastCodeVerifier)).toBe(codeChallenge);
   });
 
   it("returns an admin to the admin site", async () => {
     const { state, cookies } = await startAtGoogle("admin");
     const reply = await returnFromGoogle(state, cookies);
 
-    expect(reply.headers.location).toBe(ENV.ADMIN_ORIGIN);
+    expect(reply.headers.location).toBe(env.ADMIN_ORIGIN);
   });
 
   it("refuses a return that this browser never started", async () => {
@@ -90,10 +96,10 @@ describe("signing in with Google", () => {
     const noTicket = await returnFromGoogle(state, {});
 
     for (const reply of [forgedState, noTicket]) {
-      expect(reply.headers.location).toBe(`${ENV.WEB_ORIGIN}/sign-in?problem=AUTH_GOOGLE_FAILED`);
+      expect(reply.headers.location).toBe(`${env.WEB_ORIGIN}/sign-in?problem=AUTH_GOOGLE_FAILED`);
       expect(reply.cookies.some((cookie) => cookie.name === "kissa_session")).toBe(false);
     }
-    expect(fake.readSessions()).toHaveLength(0);
+    expect(readSessions()).toHaveLength(0);
   });
 
   it("lets a ticket be used only once", async () => {
@@ -104,12 +110,12 @@ describe("signing in with Google", () => {
   });
 
   it("refuses an email address Google has not verified", async () => {
-    fake.google.profile = { ...fake.google.profile, isEmailVerified: false };
+    google.profile.email_verified = false;
     const { state, cookies } = await startAtGoogle();
     const reply = await returnFromGoogle(state, cookies);
 
     expect(reply.headers.location).toContain("problem=AUTH_GOOGLE_EMAIL_NOT_VERIFIED");
-    expect(fake.readSessions()).toHaveLength(0);
+    expect(readSessions()).toHaveLength(0);
   });
 
   it("recognises the same Google account the second time", async () => {
@@ -118,8 +124,8 @@ describe("signing in with Google", () => {
     const second = await startAtGoogle();
     await returnFromGoogle(second.state, second.cookies);
 
-    expect(fake.googleLinkCount()).toBe(1);
-    expect(fake.readSessions()).toHaveLength(2);
-    expect(new Set(fake.readSessions().map((session) => session.userId)).size).toBe(1);
+    expect(readGoogleLinkCount()).toBe(1);
+    expect(readSessions()).toHaveLength(2);
+    expect(new Set(readSessions().map((session) => session.userId)).size).toBe(1);
   });
 });

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Anton, DM_Mono, Figtree } from "next/font/google";
+import { APPLY_SAVED_THEME_SCRIPT } from "@/core/theme";
 import { Providers } from "./providers";
 import type { RootLayoutProps } from "./types/props";
 import "./globals.css";
@@ -15,7 +16,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" className={`${_figtree.variable} ${_anton.variable} ${_dmMono.variable}`}>
+    <html lang="en" className={`${_figtree.variable} ${_anton.variable} ${_dmMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: APPLY_SAVED_THEME_SCRIPT }} />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>

@@ -1,15 +1,27 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
-import { announceSessionEvent, useSessionStore } from "@/core/auth";
-import { verifySignInCode } from "../api/authApi";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { rememberViewer } from "@/core/auth";
+import type { Viewer } from "@/core/auth";
+import { httpClient } from "@/core/http";
+import { validateServerData } from "@/core/validation";
+import { SIGNED_IN_REPLY_SCHEMA } from "../schemas/signInSchemas";
+import type { SignInCode } from "../types/signIn";
+
+const _VERIFY_CODE_ENDPOINT = "/auth/email/verify-code";
+
+async function _verifyCode(signInCode: SignInCode): Promise<Viewer> {
+  const reply = await httpClient.post(_VERIFY_CODE_ENDPOINT, { body: signInCode });
+  return validateServerData(SIGNED_IN_REPLY_SCHEMA, reply).user;
+}
 
 export function useVerifyCode() {
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: verifySignInCode,
+    mutationFn: _verifyCode,
     onSuccess(viewer) {
-      useSessionStore.getState().establish(viewer);
-      announceSessionEvent({ type: "started" });
+      rememberViewer(queryClient, viewer);
     },
   });
 }

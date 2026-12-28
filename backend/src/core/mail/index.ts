@@ -1,3 +1,2 @@
-export { createMailer } from "./createMailer";
-export type { Mailer } from "./interfaces/Mailer";
+export { sendMail } from "./sendMail";
 export type { MailMessage } from "./types/mail";

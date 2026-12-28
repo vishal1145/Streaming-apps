@@ -1,2 +1,1 @@
-export { createLogger } from "./createLogger";
-export { loggerOptions } from "./loggerOptions";
+export { logger } from "./logger";

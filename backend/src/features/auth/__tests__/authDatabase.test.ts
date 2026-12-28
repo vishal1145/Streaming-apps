@@ -1,37 +1,24 @@
-import { afterAll, describe, expect, it } from "vitest";
-import { createAuthRepository, createAuthService } from "@/features/auth";
-import { loadEnv } from "@/core/config";
-import { createDatabase } from "@/core/database";
-import type { MailMessage } from "@/core/mail";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { env } from "@/core/config";
+import { database } from "@/core/database";
+import * as authService from "../authService";
+import { answerAsGoogle } from "./support/fakeGoogle";
+import { lastCode } from "./support/fakeMail";
+
+vi.mock("@/core/mail/sendMail", () => import("./support/fakeMail"));
 
 const TEST_DATABASE_URL = process.env["TEST_DATABASE_URL"];
 const EMAIL = `database-test-${Date.now()}@example.com`;
 
 describe.skipIf(TEST_DATABASE_URL === undefined)("sign-in against a real database", () => {
-  const env = loadEnv({ NODE_ENV: "test", DATABASE_URL: TEST_DATABASE_URL });
-  const database = createDatabase(env);
-  const sentMail: MailMessage[] = [];
-  const authService = createAuthService({
-    env,
-    repository: createAuthRepository(database),
-    mailer: {
-      async send(message) {
-        sentMail.push(message);
-      },
-    },
-    googleIdentity: {
-      consentUrl: () => "https://accounts.google.com/",
-      readProfile: async () => ({
-        googleUserId: `google-${EMAIL}`,
-        email: EMAIL,
-        isEmailVerified: true,
-        displayName: "Database Test",
-        avatarUrl: null,
-      }),
-    },
+  beforeAll(() => {
+    env.GOOGLE_CLIENT_ID = "test-client";
+    env.GOOGLE_CLIENT_SECRET = "test-secret";
+    answerAsGoogle(EMAIL);
   });
 
   afterAll(async () => {
+    vi.unstubAllGlobals();
     await database.user.deleteMany({ where: { email: EMAIL } });
     await database.signInCode.deleteMany({ where: { email: EMAIL } });
     await database.$disconnect();
@@ -39,7 +26,7 @@ describe.skipIf(TEST_DATABASE_URL === undefined)("sign-in against a real databas
 
   it("signs in, reads the session, then signs out", async () => {
     await authService.requestSignInCode(EMAIL);
-    const code = /\d{6}/u.exec(sentMail[0]?.text ?? "")?.[0] ?? "";
+    const code = lastCode();
 
     await expect(authService.verifySignInCode(EMAIL, code === "000000" ? "111111" : "000000")).rejects.toThrow(
       "not valid",
@@ -47,11 +34,11 @@ describe.skipIf(TEST_DATABASE_URL === undefined)("sign-in against a real databas
     const { user, sessionToken } = await authService.verifySignInCode(EMAIL, code);
 
     expect(user.email).toBe(EMAIL);
-    expect(await authService.resolveSession(sessionToken)).toEqual({ userId: user.id, role: "VIEWER" });
+    expect(await authService.findCaller(sessionToken)).toEqual({ userId: user.id, role: "VIEWER" });
     await expect(authService.verifySignInCode(EMAIL, code)).rejects.toThrow("not valid");
 
     await authService.signOut(sessionToken);
-    expect(await authService.resolveSession(sessionToken)).toBeNull();
+    expect(await authService.findCaller(sessionToken)).toBeNull();
   });
 
   it("links a Google account to the viewer with the same email, once", async () => {
@@ -69,9 +56,9 @@ describe.skipIf(TEST_DATABASE_URL === undefined)("sign-in against a real databas
     await database.session.updateMany({ where: { user: { email: EMAIL } }, data: { expiresAt: new Date(0) } });
     const { sessionToken: freshToken } = await authService.finishGoogleSignIn("code", "verifier");
 
-    await authService.removeExpired();
+    await authService.removeExpiredSignIns();
 
-    expect(await authService.resolveSession(sessionToken)).toBeNull();
-    expect(await authService.resolveSession(freshToken)).not.toBeNull();
+    expect(await authService.findCaller(sessionToken)).toBeNull();
+    expect(await authService.findCaller(freshToken)).not.toBeNull();
   });
 });

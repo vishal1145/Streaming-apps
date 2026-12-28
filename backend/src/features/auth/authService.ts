@@ -1,3 +1,6 @@
+import { env } from "@/core/config";
+import type { SessionIdentity } from "@/core/http";
+import { sendMail } from "@/core/mail";
 import {
   codeChallengeOf,
   createSecretToken,
@@ -9,11 +12,10 @@ import {
   secondsFromNow,
 } from "@/shared/lib";
 import type { Role } from "@/shared/types";
-import { accountBlocked, googleEmailNotVerified, googleSignInNotSetUp, signInCodeNotValid } from "./authErrors";
-import type { AuthService } from "./interfaces/AuthService";
-import type { GoogleIdentity } from "./interfaces/GoogleIdentity";
+import { accountBlocked, googleEmailNotVerified, signInCodeNotValid } from "./authErrors";
+import { googleConsentUrl, readGoogleProfile } from "./authGoogle";
+import * as authRepository from "./authRepository";
 import type { AuthUser, GoogleSignInStart, SignedIn } from "./types/auth";
-import type { AuthDependencies } from "./types/dependencies";
 
 const _CODE_WORKS_FOR_SECONDS = 600;
 const _CODE_WORKS_FOR_MINUTES = _CODE_WORKS_FOR_SECONDS / 60;
@@ -37,121 +39,95 @@ function _secretOf(email: string, code: string): string {
   return `${email}:${code}`;
 }
 
-export function createAuthService({
-  env,
-  repository,
-  mailer,
-  googleIdentity,
-  readClock = () => new Date(),
-}: AuthDependencies): AuthService {
-  const signingKey = env.SESSION_SECRET;
+function _hash(secret: string): string {
+  return hashSecret(secret, env.SESSION_SECRET);
+}
 
-  function roleAtSignIn(email: string): Role {
-    return email === env.SUPER_ADMIN_EMAIL ? "SUPER_ADMIN" : "VIEWER";
+function _roleAtSignIn(email: string): Role {
+  return email === env.SUPER_ADMIN_EMAIL ? "SUPER_ADMIN" : "VIEWER";
+}
+
+async function _startSession(user: AuthUser): Promise<SignedIn> {
+  if (user.isBlocked) throw accountBlocked();
+  const sessionToken = createSecretToken();
+  await authRepository.createSession({
+    userId: user.id,
+    tokenHash: _hash(sessionToken),
+    expiresAt: secondsFromNow(daysInSeconds(env.SESSION_DAYS)),
+  });
+  return { user, sessionToken };
+}
+
+export async function requestSignInCode(typedEmail: string): Promise<void> {
+  const email = _normalizeEmail(typedEmail);
+  const openCode = await authRepository.findOpenSignInCode(email);
+  const askedMomentsAgo = openCode !== null && !hasExpired(secondsFromNow(_SECONDS_BETWEEN_CODES, openCode.createdAt));
+  if (askedMomentsAgo) return;
+
+  const code = createSignInCode();
+  await authRepository.replaceSignInCode({
+    email,
+    codeHash: _hash(_secretOf(email, code)),
+    attemptsLeft: _ATTEMPTS_PER_CODE,
+    expiresAt: secondsFromNow(_CODE_WORKS_FOR_SECONDS),
+  });
+  await sendMail({ to: email, subject: _MAIL_SUBJECT, text: _mailText(code) });
+}
+
+export async function verifySignInCode(typedEmail: string, code: string): Promise<SignedIn> {
+  const email = _normalizeEmail(typedEmail);
+  const openCode = await authRepository.findOpenSignInCode(email);
+  if (openCode === null || openCode.attemptsLeft <= 0) throw signInCodeNotValid();
+
+  if (!matchesSecretHash(_secretOf(email, code), openCode.codeHash, env.SESSION_SECRET)) {
+    await authRepository.spendCodeAttempt(openCode.id);
+    throw signInCodeNotValid();
   }
+  const wasUnused = await authRepository.markCodeUsed(openCode.id);
+  if (!wasUnused) throw signInCodeNotValid();
 
-  function googleOrRefuse(): GoogleIdentity {
-    if (googleIdentity === null) throw googleSignInNotSetUp();
-    return googleIdentity;
-  }
+  const user = await authRepository.findOrCreateUser({
+    email,
+    displayName: _nameFromEmail(email),
+    role: _roleAtSignIn(email),
+  });
+  return _startSession(user);
+}
 
-  async function startSession(user: AuthUser): Promise<SignedIn> {
-    if (user.isBlocked) throw accountBlocked();
-    const sessionToken = createSecretToken();
-    await repository.createSession({
-      userId: user.id,
-      tokenHash: hashSecret(sessionToken, signingKey),
-      expiresAt: secondsFromNow(daysInSeconds(env.SESSION_DAYS), readClock()),
-    });
-    return { user, sessionToken };
-  }
+export function startGoogleSignIn(): GoogleSignInStart {
+  const state = createSecretToken();
+  const codeVerifier = createSecretToken();
+  return { consentUrl: googleConsentUrl(state, codeChallengeOf(codeVerifier)), state, codeVerifier };
+}
 
-  async function requestSignInCode(typedEmail: string): Promise<void> {
-    const email = _normalizeEmail(typedEmail);
-    const now = readClock();
-    const openCode = await repository.findOpenSignInCode(email, now);
-    const askedMomentsAgo =
-      openCode !== null && !hasExpired(secondsFromNow(_SECONDS_BETWEEN_CODES, openCode.createdAt), now);
-    if (askedMomentsAgo) return;
+export async function finishGoogleSignIn(authorizationCode: string, codeVerifier: string): Promise<SignedIn> {
+  const profile = await readGoogleProfile(authorizationCode, codeVerifier);
+  if (!profile.isEmailVerified) throw googleEmailNotVerified();
 
-    const code = createSignInCode();
-    await repository.replaceSignInCode({
-      email,
-      codeHash: hashSecret(_secretOf(email, code), signingKey),
-      attemptsLeft: _ATTEMPTS_PER_CODE,
-      expiresAt: secondsFromNow(_CODE_WORKS_FOR_SECONDS, now),
-    });
-    await mailer.send({ to: email, subject: _MAIL_SUBJECT, text: _mailText(code) });
-  }
+  const user = await authRepository.findOrCreateGoogleUser({
+    googleUserId: profile.googleUserId,
+    email: profile.email,
+    displayName: profile.displayName ?? _nameFromEmail(profile.email),
+    avatarUrl: profile.avatarUrl,
+    role: _roleAtSignIn(profile.email),
+  });
+  return _startSession(user);
+}
 
-  async function verifySignInCode(typedEmail: string, code: string): Promise<SignedIn> {
-    const email = _normalizeEmail(typedEmail);
-    const now = readClock();
-    const openCode = await repository.findOpenSignInCode(email, now);
-    if (openCode === null || openCode.attemptsLeft <= 0) throw signInCodeNotValid();
+export async function readSessionUser(sessionToken: string): Promise<AuthUser | null> {
+  const user = await authRepository.findSessionUser(_hash(sessionToken));
+  return user === null || user.isBlocked ? null : user;
+}
 
-    if (!matchesSecretHash(_secretOf(email, code), openCode.codeHash, signingKey)) {
-      await repository.spendCodeAttempt(openCode.id);
-      throw signInCodeNotValid();
-    }
-    const wasUnused = await repository.markCodeUsed(openCode.id, now);
-    if (!wasUnused) throw signInCodeNotValid();
+export async function findCaller(sessionToken: string): Promise<SessionIdentity | null> {
+  const user = await readSessionUser(sessionToken);
+  return user === null ? null : { userId: user.id, role: user.role };
+}
 
-    const user = await repository.findOrCreateUser({
-      email,
-      displayName: _nameFromEmail(email),
-      role: roleAtSignIn(email),
-    });
-    return startSession(user);
-  }
+export async function signOut(sessionToken: string): Promise<void> {
+  await authRepository.deleteSession(_hash(sessionToken));
+}
 
-  function startGoogleSignIn(): GoogleSignInStart {
-    const state = createSecretToken();
-    const codeVerifier = createSecretToken();
-    return { consentUrl: googleOrRefuse().consentUrl(state, codeChallengeOf(codeVerifier)), state, codeVerifier };
-  }
-
-  async function finishGoogleSignIn(authorizationCode: string, codeVerifier: string): Promise<SignedIn> {
-    const profile = await googleOrRefuse().readProfile(authorizationCode, codeVerifier);
-    if (!profile.isEmailVerified) throw googleEmailNotVerified();
-
-    const user = await repository.findOrCreateGoogleUser({
-      googleUserId: profile.googleUserId,
-      email: profile.email,
-      displayName: profile.displayName ?? _nameFromEmail(profile.email),
-      avatarUrl: profile.avatarUrl,
-      role: roleAtSignIn(profile.email),
-    });
-    return startSession(user);
-  }
-
-  async function readSessionUser(sessionToken: string): Promise<AuthUser | null> {
-    const user = await repository.findSessionUser(hashSecret(sessionToken, signingKey), readClock());
-    return user === null || user.isBlocked ? null : user;
-  }
-
-  async function resolveSession(sessionToken: string) {
-    const user = await readSessionUser(sessionToken);
-    return user === null ? null : { userId: user.id, role: user.role };
-  }
-
-  async function signOut(sessionToken: string): Promise<void> {
-    await repository.deleteSession(hashSecret(sessionToken, signingKey));
-  }
-
-  async function removeExpired(): Promise<void> {
-    await repository.deleteExpired(readClock());
-  }
-
-  return {
-    offersGoogleSignIn: googleIdentity !== null,
-    requestSignInCode,
-    verifySignInCode,
-    startGoogleSignIn,
-    finishGoogleSignIn,
-    readSessionUser,
-    resolveSession,
-    signOut,
-    removeExpired,
-  };
+export async function removeExpiredSignIns(): Promise<void> {
+  await authRepository.deleteExpired();
 }

@@ -2,34 +2,20 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { readErrorMessage } from "@/core/error-handling";
 import { TextField } from "@/shared/components/form/TextField";
 import { Button } from "@/shared/components/ui/Button";
-import { useRequestCode } from "../mutations/useRequestCode";
-import { EMAIL_SCHEMA } from "../schemas/signInSchemas";
 import type { EmailStepProps } from "../types/props";
 
-export function EmailStep({ onCodeSent }: EmailStepProps) {
-  const requestCode = useRequestCode();
-  const [email, setEmail] = useState("");
-  const [problem, setProblem] = useState<string>();
+export function EmailStep({ defaultEmail, problem, isBusy, onSubmit }: EmailStepProps) {
+  const [email, setEmail] = useState(defaultEmail);
 
-  function sendCode(event: FormEvent<HTMLFormElement>) {
+  function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const checkedEmail = EMAIL_SCHEMA.safeParse(email.trim());
-    if (!checkedEmail.success) {
-      setProblem(checkedEmail.error.issues[0]?.message);
-      return;
-    }
-    setProblem(undefined);
-    requestCode.mutate(checkedEmail.data, {
-      onSuccess: () => onCodeSent(checkedEmail.data),
-      onError: (error) => setProblem(readErrorMessage(error)),
-    });
+    onSubmit(email);
   }
 
   return (
-    <form noValidate onSubmit={sendCode} className="flex flex-col gap-5">
+    <form noValidate onSubmit={submitEmail} className="flex flex-col gap-5">
       <TextField
         label="Email address"
         type="email"
@@ -40,7 +26,7 @@ export function EmailStep({ onCodeSent }: EmailStepProps) {
         onChange={(event) => setEmail(event.target.value)}
         error={problem}
       />
-      <Button type="submit" tone="accent" size="lg" isFullWidth isBusy={requestCode.isPending}>
+      <Button type="submit" tone="accent" size="lg" isFullWidth isBusy={isBusy}>
         Send my code
       </Button>
     </form>

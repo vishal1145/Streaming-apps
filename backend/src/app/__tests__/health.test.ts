@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createApi } from "@/app/createApi";
-import { loadEnv } from "@/core/config";
+import { buildServer } from "@/app/buildServer";
 
 describe("GET /health", () => {
   it("replies that the API is up", async () => {
-    const server = await createApi(loadEnv({ NODE_ENV: "test" }));
+    const server = await buildServer();
 
     const reply = await server.inject({ method: "GET", url: "/health" });
 

@@ -432,12 +432,20 @@ const eslintConfig = [
 
   {
     files: BACKEND_SOURCE,
-    ignores: ["backend/src/features/*/*Repository.ts", "backend/src/core/database/**"],
+    ignores: [
+      "backend/src/features/*/*Repository.ts",
+      "backend/src/core/database/**",
+      "backend/src/app/**",
+      ...TEST_FILES,
+    ],
     rules: {
       "no-restricted-imports": [
         "error",
         {
-          paths: [{ name: "@prisma/client", message: "Only a feature's Repository file talks to the database." }],
+          paths: [
+            { name: "@prisma/client", message: "Only a feature's Repository file talks to the database." },
+            { name: "@/core/database", message: "Only a feature's Repository file talks to the database." },
+          ],
           patterns: [
             {
               group: ["**/core/database/generated/**"],

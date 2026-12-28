@@ -1,9 +1,10 @@
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { env } from "@/core/config";
 import { resolveInside } from "../resolveInside";
 import { isLinkSignatureValid, signLink } from "../signedLink";
 
-const SIGNING_KEY = "a-signing-key-used-only-in-this-test";
+const SIGNING_KEY = env.SESSION_SECRET;
 const PATH = "/media/video-1/720p/segment-4.ts";
 const NOW = new Date("2026-01-01T00:00:00Z");
 const IN_ONE_HOUR = new Date("2026-01-01T01:00:00Z");
@@ -25,24 +26,35 @@ describe("resolveInside", () => {
 });
 
 describe("signed links", () => {
-  it("accepts its own signature until it expires", () => {
-    const signature = signLink(PATH, IN_ONE_HOUR, SIGNING_KEY);
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+  });
 
-    expect(isLinkSignatureValid(PATH, signature, SIGNING_KEY, NOW)).toBe(true);
-    expect(isLinkSignatureValid(PATH, signature, SIGNING_KEY, new Date("2026-01-01T01:00:01Z"))).toBe(false);
+  afterEach(() => {
+    vi.useRealTimers();
+    env.SESSION_SECRET = SIGNING_KEY;
+  });
+
+  it("accepts its own signature until it expires", () => {
+    const signature = signLink(PATH, IN_ONE_HOUR);
+
+    expect(isLinkSignatureValid(PATH, signature)).toBe(true);
+    vi.setSystemTime(new Date("2026-01-01T01:00:01Z"));
+    expect(isLinkSignatureValid(PATH, signature)).toBe(false);
   });
 
   it("refuses a signature moved to another file or made with another key", () => {
-    const signature = signLink(PATH, IN_ONE_HOUR, SIGNING_KEY);
+    const signature = signLink(PATH, IN_ONE_HOUR);
 
-    expect(isLinkSignatureValid("/media/video-2/master.m3u8", signature, SIGNING_KEY, NOW)).toBe(false);
-    expect(isLinkSignatureValid(PATH, signature, "another-key", NOW)).toBe(false);
+    expect(isLinkSignatureValid("/media/video-2/master.m3u8", signature)).toBe(false);
+    env.SESSION_SECRET = "another-key";
+    expect(isLinkSignatureValid(PATH, signature)).toBe(false);
   });
 
   it("refuses a signature whose expiry was pushed later", () => {
-    const [, linkHash] = signLink(PATH, IN_ONE_HOUR, SIGNING_KEY).split(".");
+    const [, linkHash] = signLink(PATH, IN_ONE_HOUR).split(".");
 
-    expect(isLinkSignatureValid(PATH, `9999999999.${linkHash}`, SIGNING_KEY, NOW)).toBe(false);
-    expect(isLinkSignatureValid(PATH, "not-a-signature", SIGNING_KEY, NOW)).toBe(false);
+    expect(isLinkSignatureValid(PATH, `9999999999.${linkHash}`)).toBe(false);
+    expect(isLinkSignatureValid(PATH, "not-a-signature")).toBe(false);
   });
 });

@@ -20,9 +20,7 @@
                   "properties": {
                     "status": {
                       "type": "string",
-                      "enum": [
-                        "ok"
-                      ]
+                      "enum": ["ok"]
                     },
                     "uptimeSeconds": {
                       "type": "integer",
@@ -30,10 +28,7 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": [
-                    "status",
-                    "uptimeSeconds"
-                  ],
+                  "required": ["status", "uptimeSeconds"],
                   "additionalProperties": false
                 }
               }
@@ -56,9 +51,7 @@
                       "type": "boolean"
                     }
                   },
-                  "required": [
-                    "googleSignIn"
-                  ],
+                  "required": ["googleSignIn"],
                   "additionalProperties": false
                 }
               }
@@ -83,9 +76,7 @@
                     "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
                   }
                 },
-                "required": [
-                  "email"
-                ]
+                "required": ["email"]
               }
             }
           }
@@ -117,10 +108,7 @@
                     "pattern": "^\\d{6}$"
                   }
                 },
-                "required": [
-                  "email",
-                  "code"
-                ]
+                "required": ["email", "code"]
               }
             }
           }
@@ -151,26 +139,14 @@
                         },
                         "role": {
                           "type": "string",
-                          "enum": [
-                            "VIEWER",
-                            "ADMIN",
-                            "SUPER_ADMIN"
-                          ]
+                          "enum": ["VIEWER", "ADMIN", "SUPER_ADMIN"]
                         }
                       },
-                      "required": [
-                        "id",
-                        "email",
-                        "displayName",
-                        "avatarUrl",
-                        "role"
-                      ],
+                      "required": ["id", "email", "displayName", "avatarUrl", "role"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "user"
-                  ],
+                  "required": ["user"],
                   "additionalProperties": false
                 }
               }
@@ -208,26 +184,14 @@
                         },
                         "role": {
                           "type": "string",
-                          "enum": [
-                            "VIEWER",
-                            "ADMIN",
-                            "SUPER_ADMIN"
-                          ]
+                          "enum": ["VIEWER", "ADMIN", "SUPER_ADMIN"]
                         }
                       },
-                      "required": [
-                        "id",
-                        "email",
-                        "displayName",
-                        "avatarUrl",
-                        "role"
-                      ],
+                      "required": ["id", "email", "displayName", "avatarUrl", "role"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "user"
-                  ],
+                  "required": ["user"],
                   "additionalProperties": false
                 }
               }
@@ -252,10 +216,7 @@
             "schema": {
               "default": "web",
               "type": "string",
-              "enum": [
-                "web",
-                "admin"
-              ]
+              "enum": ["web", "admin"]
             },
             "in": "query",
             "name": "destination",

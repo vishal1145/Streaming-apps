@@ -6,7 +6,6 @@ import type {
   RawServerDefault,
 } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
-import type { SessionResolver } from "../interfaces/SessionResolver";
 
 export type ApiServer = FastifyInstance<
   RawServerDefault,
@@ -15,5 +14,3 @@ export type ApiServer = FastifyInstance<
   FastifyBaseLogger,
   ZodTypeProvider
 >;
-
-export type ServerOptions = Readonly<{ resolveSession?: SessionResolver }>;

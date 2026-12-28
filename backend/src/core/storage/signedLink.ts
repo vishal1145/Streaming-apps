@@ -1,3 +1,4 @@
+import { env } from "@/core/config";
 import { hasExpired, hashSecret, matchesSecretHash } from "@/shared/lib";
 
 const _MS_PER_SECOND = 1000;
@@ -7,22 +8,16 @@ function _signedText(path: string, expiresAtSeconds: number): string {
   return `${path}\n${expiresAtSeconds}`;
 }
 
-export function signLink(path: string, expiresAt: Date, signingKey: string): string {
+export function signLink(path: string, expiresAt: Date): string {
   const expiresAtSeconds = Math.floor(expiresAt.getTime() / _MS_PER_SECOND);
-  return `${expiresAtSeconds}.${hashSecret(_signedText(path, expiresAtSeconds), signingKey)}`;
+  return `${expiresAtSeconds}.${hashSecret(_signedText(path, expiresAtSeconds), env.SESSION_SECRET)}`;
 }
 
-export function isLinkSignatureValid(
-  path: string,
-  signature: string,
-  signingKey: string,
-  now: Date = new Date(),
-): boolean {
+export function isLinkSignatureValid(path: string, signature: string): boolean {
   const parts = signature.split(".");
   const [expiryText, linkHash] = parts;
   if (parts.length !== _SIGNATURE_PARTS || expiryText === undefined || linkHash === undefined) return false;
   const expiresAtSeconds = Number(expiryText);
-  if (!Number.isSafeInteger(expiresAtSeconds) || hasExpired(new Date(expiresAtSeconds * _MS_PER_SECOND), now))
-    return false;
-  return matchesSecretHash(_signedText(path, expiresAtSeconds), linkHash, signingKey);
+  if (!Number.isSafeInteger(expiresAtSeconds) || hasExpired(new Date(expiresAtSeconds * _MS_PER_SECOND))) return false;
+  return matchesSecretHash(_signedText(path, expiresAtSeconds), linkHash, env.SESSION_SECRET);
 }

@@ -1,2 +1,1 @@
-export { createDatabase } from "./createDatabase";
-export type { Database } from "./interfaces/Database";
+export { database } from "./database";

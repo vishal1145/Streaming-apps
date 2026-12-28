@@ -1,8 +1,5 @@
-import { loadEnv } from "@/core/config";
-import { createErrorReporter, stopOnUnexpectedFailure } from "@/core/error-handling";
-import { createLogger } from "@/core/logging";
+import { stopOnUnexpectedFailure } from "@/core/error-handling";
+import { logger } from "@/core/logging";
 
-const _logger = createLogger(loadEnv());
-
-stopOnUnexpectedFailure(createErrorReporter(_logger), () => Promise.resolve());
-_logger.info("Worker started. No queues are registered yet.");
+stopOnUnexpectedFailure(() => Promise.resolve());
+logger.info("Worker started. No queues are registered yet.");

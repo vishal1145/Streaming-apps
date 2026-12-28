@@ -1,9 +1,12 @@
 import type { Job } from "bullmq";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { alreadyExists, notFound, signInRequired } from "../commonErrors";
 import { describeError } from "../describeError";
 import { sendErrorReply } from "../httpErrorHandler";
 import { guardJob } from "../jobErrorHandler";
+import { reportError } from "../reportError";
+
+vi.mock("../reportError", () => ({ reportError: vi.fn() }));
 
 const JOB = {} as Job<unknown>;
 
@@ -93,25 +96,26 @@ describe("sendErrorReply", () => {
 });
 
 describe("guardJob", () => {
+  beforeEach(() => {
+    vi.mocked(reportError).mockClear();
+  });
+
   it("reports a failed job and lets the queue retry it", async () => {
-    const errorReporter = { report: vi.fn() };
     const crash = new Error("ffmpeg exited with code 1");
-    const guarded = guardJob("transcoding", () => Promise.reject(crash), errorReporter);
+    const guarded = guardJob("transcoding", () => Promise.reject(crash));
 
     await expect(guarded(JOB)).rejects.toBe(crash);
-    expect(errorReporter.report).toHaveBeenCalledWith(crash, "The transcoding job failed.");
+    expect(reportError).toHaveBeenCalledWith(crash, "The transcoding job failed.");
   });
 
   it("stops retrying a job that can never succeed", async () => {
-    const guarded = guardJob("transcoding", () => Promise.reject(notFound("Video")), { report: vi.fn() });
+    const guarded = guardJob("transcoding", () => Promise.reject(notFound("Video")));
 
     await expect(guarded(JOB)).rejects.toMatchObject({ name: "UnrecoverableError", message: "Video was not found." });
   });
 
   it("leaves a job that succeeds alone", async () => {
-    const errorReporter = { report: vi.fn() };
-
-    await guardJob("transcoding", () => Promise.resolve(), errorReporter)(JOB);
-    expect(errorReporter.report).not.toHaveBeenCalled();
+    await guardJob("transcoding", () => Promise.resolve())(JOB);
+    expect(reportError).not.toHaveBeenCalled();
   });
 });

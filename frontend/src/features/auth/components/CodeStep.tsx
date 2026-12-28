@@ -2,36 +2,22 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { readErrorMessage } from "@/core/error-handling";
 import { TextField } from "@/shared/components/form/TextField";
 import { Button } from "@/shared/components/ui/Button";
-import { useVerifyCode } from "../mutations/useVerifyCode";
-import { SIGN_IN_CODE_SCHEMA } from "../schemas/signInSchemas";
 import type { CodeStepProps } from "../types/props";
 
 const _CODE_LENGTH = 6;
 
-export function CodeStep({ email, onSignedIn, onUseAnotherEmail }: CodeStepProps) {
-  const verifyCode = useVerifyCode();
+export function CodeStep({ email, problem, isBusy, onSubmit, onChangeEmail }: CodeStepProps) {
   const [code, setCode] = useState("");
-  const [problem, setProblem] = useState<string>();
 
-  function signIn(event: FormEvent<HTMLFormElement>) {
+  function submitCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const checkedCode = SIGN_IN_CODE_SCHEMA.safeParse(code.trim());
-    if (!checkedCode.success) {
-      setProblem(checkedCode.error.issues[0]?.message);
-      return;
-    }
-    setProblem(undefined);
-    verifyCode.mutate(
-      { email, code: checkedCode.data },
-      { onSuccess: onSignedIn, onError: (error) => setProblem(readErrorMessage(error)) },
-    );
+    onSubmit(code);
   }
 
   return (
-    <form noValidate onSubmit={signIn} className="flex flex-col gap-5">
+    <form noValidate onSubmit={submitCode} className="flex flex-col gap-5">
       <TextField
         label="Six-digit code"
         variant="code"
@@ -44,10 +30,10 @@ export function CodeStep({ email, onSignedIn, onUseAnotherEmail }: CodeStepProps
         hint={`We mailed it to ${email}. It works for 10 minutes.`}
         error={problem}
       />
-      <Button type="submit" tone="accent" size="lg" isFullWidth isBusy={verifyCode.isPending}>
+      <Button type="submit" tone="accent" size="lg" isFullWidth isBusy={isBusy}>
         Start watching
       </Button>
-      <Button type="button" tone="ghost" onClick={onUseAnotherEmail}>
+      <Button type="button" tone="ghost" onClick={onChangeEmail}>
         Use another email
       </Button>
     </form>

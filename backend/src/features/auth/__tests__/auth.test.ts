@@ -1,15 +1,22 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createApi } from "@/app/createApi";
-import { loadEnv } from "@/core/config";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { buildServer } from "@/app/buildServer";
+import { env } from "@/core/config";
 import type { ApiServer } from "@/core/http";
-import { createFakeApiParts } from "@/app/__tests__/support/fakeApiParts";
+import { removeExpiredSignIns } from "../authService";
+import { blockUser, forgetEverything, readOpenCodeCount, readSessions } from "./support/fakeAuthRepository";
+import { lastCode, sentMail } from "./support/fakeMail";
+
+vi.mock("../authRepository", () => import("./support/fakeAuthRepository"));
+vi.mock("@/core/mail/sendMail", () => import("./support/fakeMail"));
 
 const EMAIL = "viewer@example.com";
 const OWNER_EMAIL = "owner@example.com";
-const ENV = loadEnv({ NODE_ENV: "test", SUPER_ADMIN_EMAIL: OWNER_EMAIL });
 
 let server: ApiServer;
-let fake: ReturnType<typeof createFakeApiParts>;
+
+function advanceClock(seconds: number) {
+  vi.setSystemTime(Date.now() + seconds * 1000);
+}
 
 function askForCode(email = EMAIL) {
   return server.inject({ method: "POST", url: "/auth/email/request-code", payload: { email } });
@@ -20,24 +27,28 @@ function verifyCode(code: string, email = EMAIL) {
 }
 
 function wrongCode(): string {
-  return fake.lastCode() === "000000" ? "111111" : "000000";
+  return lastCode() === "000000" ? "111111" : "000000";
 }
 
 async function signIn(email = EMAIL) {
   await askForCode(email);
-  const reply = await verifyCode(fake.lastCode(), email);
+  const reply = await verifyCode(lastCode(), email);
   const cookie = reply.cookies.find((candidate) => candidate.name === "kissa_session");
   return { reply, cookies: { kissa_session: cookie?.value ?? "" } };
 }
 
 beforeEach(async () => {
-  fake = createFakeApiParts();
-  server = await createApi(ENV, fake.parts);
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-01-01T10:00:00Z") });
+  env.SUPER_ADMIN_EMAIL = OWNER_EMAIL;
+  forgetEverything();
+  sentMail.length = 0;
+  server = await buildServer();
   await server.ready();
 });
 
 afterEach(async () => {
   await server.close();
+  vi.useRealTimers();
 });
 
 describe("asking for a sign-in code", () => {
@@ -45,26 +56,26 @@ describe("asking for a sign-in code", () => {
     const reply = await askForCode("Viewer@Example.com");
 
     expect(reply.statusCode).toBe(204);
-    expect(fake.sentMail).toHaveLength(1);
-    expect(fake.sentMail[0]?.to).toBe(EMAIL);
-    expect(fake.lastCode()).toMatch(/^\d{6}$/u);
+    expect(sentMail).toHaveLength(1);
+    expect(sentMail[0]?.to).toBe(EMAIL);
+    expect(lastCode()).toMatch(/^\d{6}$/u);
   });
 
   it("refuses something that is not an email address", async () => {
     const reply = await askForCode("not-an-email");
 
     expect(reply.statusCode).toBe(400);
-    expect(fake.sentMail).toHaveLength(0);
+    expect(sentMail).toHaveLength(0);
   });
 
   it("does not mail again within a minute, then does", async () => {
     await askForCode();
     await askForCode();
-    expect(fake.sentMail).toHaveLength(1);
+    expect(sentMail).toHaveLength(1);
 
-    fake.advanceClock(61);
+    advanceClock(61);
     await askForCode();
-    expect(fake.sentMail).toHaveLength(2);
+    expect(sentMail).toHaveLength(2);
   });
 });
 
@@ -82,15 +93,15 @@ describe("signing in with the code", () => {
   it("stores only a hash of the session token", async () => {
     const { cookies } = await signIn();
 
-    expect(fake.readSessions()).toHaveLength(1);
-    expect(cookies.kissa_session).not.toContain(fake.readSessions()[0]?.tokenHash ?? "missing");
+    expect(readSessions()).toHaveLength(1);
+    expect(cookies.kissa_session).not.toContain(readSessions()[0]?.tokenHash ?? "missing");
   });
 
   it("refuses a wrong code with the same message as an expired one", async () => {
     await askForCode();
     const wrong = await verifyCode(wrongCode());
-    fake.advanceClock(601);
-    const expired = await verifyCode(fake.lastCode());
+    advanceClock(601);
+    const expired = await verifyCode(lastCode());
 
     expect(wrong.statusCode).toBe(401);
     expect(expired.statusCode).toBe(401);
@@ -101,14 +112,14 @@ describe("signing in with the code", () => {
   it("locks a code after five wrong guesses, even for the right code", async () => {
     await askForCode();
     for (let guess = 0; guess < 5; guess += 1) await verifyCode(wrongCode());
-    const reply = await verifyCode(fake.lastCode());
+    const reply = await verifyCode(lastCode());
 
     expect(reply.statusCode).toBe(401);
   });
 
   it("lets a code be used only once", async () => {
     await askForCode();
-    const code = fake.lastCode();
+    const code = lastCode();
     await verifyCode(code);
     const again = await verifyCode(code);
 
@@ -117,7 +128,7 @@ describe("signing in with the code", () => {
 
   it("does not accept one person's code for another email", async () => {
     await askForCode();
-    const reply = await verifyCode(fake.lastCode(), "other@example.com");
+    const reply = await verifyCode(lastCode(), "other@example.com");
 
     expect(reply.statusCode).toBe(401);
   });
@@ -143,12 +154,12 @@ describe("a session", () => {
 
     expect(signOut.statusCode).toBe(204);
     expect(session.json()).toEqual({ user: null });
-    expect(fake.readSessions()).toHaveLength(0);
+    expect(readSessions()).toHaveLength(0);
   });
 
   it("expires after the configured number of days", async () => {
     const { cookies } = await signIn();
-    fake.advanceClock(ENV.SESSION_DAYS * 86_400 + 1);
+    advanceClock(env.SESSION_DAYS * 86_400 + 1);
     const session = await server.inject({ method: "GET", url: "/auth/session", cookies });
 
     expect(session.json()).toEqual({ user: null });
@@ -157,19 +168,19 @@ describe("a session", () => {
   it("is removed by the clean-up once it has expired, with spent sign-in codes", async () => {
     await signIn();
     await askForCodeAfterAMinute();
-    fake.advanceClock(ENV.SESSION_DAYS * 86_400 + 1);
-    await fake.parts.authRepository.deleteExpired(fake.parts.readClock?.() ?? new Date());
+    advanceClock(env.SESSION_DAYS * 86_400 + 1);
+    await removeExpiredSignIns();
 
-    expect(fake.readSessions()).toHaveLength(0);
-    expect(fake.readOpenCodeCount()).toBe(0);
+    expect(readSessions()).toHaveLength(0);
+    expect(readOpenCodeCount()).toBe(0);
   });
 
   it("stops working the moment the viewer is blocked", async () => {
     const { cookies } = await signIn();
-    fake.blockUser(EMAIL);
+    blockUser(EMAIL);
     const session = await server.inject({ method: "GET", url: "/auth/session", cookies });
     await askForCodeAfterAMinute();
-    const signInAgain = await verifyCode(fake.lastCode());
+    const signInAgain = await verifyCode(lastCode());
 
     expect(session.json()).toEqual({ user: null });
     expect(signInAgain.statusCode).toBe(403);
@@ -178,6 +189,6 @@ describe("a session", () => {
 });
 
 async function askForCodeAfterAMinute() {
-  fake.advanceClock(61);
+  advanceClock(61);
   await askForCode();
 }

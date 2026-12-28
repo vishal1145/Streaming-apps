@@ -1,10 +1,7 @@
-import { announceSessionEvent } from "@/core/auth/sessionEvents";
-import { useSessionStore } from "@/core/auth/sessionStore";
 import { PUBLIC_ENV } from "@/core/config/publicEnv";
 import { ApiError } from "@/core/error-handling/ApiError";
 import type { RequestOptions } from "./types/request";
 
-const _UNAUTHENTICATED_STATUS = 401;
 const _JSON_HEADERS = { "Content-Type": "application/json" };
 
 async function _readBody(reply: Response): Promise<unknown> {
@@ -17,11 +14,6 @@ async function _readBody(reply: Response): Promise<unknown> {
   }
 }
 
-function _endSessionIfExpired(status: number): void {
-  const isSignedIn = useSessionStore.getState().status === "signedIn";
-  if (status === _UNAUTHENTICATED_STATUS && isSignedIn) announceSessionEvent({ type: "ended", reason: "expired" });
-}
-
 async function _send(method: string, path: string, options: RequestOptions = {}): Promise<unknown> {
   const hasBody = options.body !== undefined;
   const reply = await fetch(`${PUBLIC_ENV.NEXT_PUBLIC_API_URL}${path}`, {
@@ -32,10 +24,7 @@ async function _send(method: string, path: string, options: RequestOptions = {})
     signal: options.signal,
   });
 
-  if (!reply.ok) {
-    _endSessionIfExpired(reply.status);
-    throw new ApiError(reply.status, await reply.text());
-  }
+  if (!reply.ok) throw new ApiError(reply.status, await reply.text());
   return _readBody(reply);
 }
 

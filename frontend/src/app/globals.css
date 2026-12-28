@@ -82,6 +82,14 @@ body {
   font-family: var(--font-sans);
 }
 
+.wordmark {
+  display: block;
+  width: 6rem;
+  aspect-ratio: 714 / 350;
+  background: var(--strong);
+  mask: url("/brand/kissa-wordmark-white.svg") center / contain no-repeat;
+}
+
 .shelf-rail {
   scrollbar-width: none;
 }
