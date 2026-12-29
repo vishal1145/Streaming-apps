@@ -20,11 +20,11 @@ export function SignInPage() {
   }
 
   return (
-    <main className="app-backdrop grid min-h-full place-items-center p-6">
+    <main className="app-backdrop grid min-h-full text-strong place-items-center p-6">
       <div className="surface-card w-full max-w-sm p-7">
         <img src="/kissa-app-icon.svg" alt="" className="mb-5 size-11 rounded-xl" />
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">Kissa Originals Admin</h1>
-        <p className="mt-1 mb-6 text-sm text-zinc-500">Sign in with the code we email you.</p>
+        <h1 className="font-display text-4xl uppercase">Kissa Studio</h1>
+        <p className="mt-1 mb-6 text-soft">Sign in with the code we email you. There is no password.</p>
         {renderStep()}
       </div>
     </main>

@@ -4,9 +4,9 @@ import type { ColumnHeaderProps } from "@/shared/types";
 const _ARIA_SORT = { asc: "ascending", desc: "descending" } as const;
 const _ARROW = { asc: "↑", desc: "↓" } as const;
 
-export function ColumnHeader({ header, columnKey, isNumeric, sortOrder, onSort }: ColumnHeaderProps) {
+export function ColumnHeader({ header, columnKey, isNumeric, isHiddenOnPhone, sortOrder, onSort }: ColumnHeaderProps) {
   const direction = sortOrder?.sortBy === columnKey ? sortOrder.direction : undefined;
-  const cellClass = classNames("py-3 pr-4 font-semibold", isNumeric && "text-right");
+  const cellClass = classNames("p-3 font-medium", isNumeric && "text-right", isHiddenOnPhone && "hidden md:table-cell");
 
   if (onSort === undefined) {
     return (
@@ -21,7 +21,7 @@ export function ColumnHeader({ header, columnKey, isNumeric, sortOrder, onSort }
       <button
         type="button"
         onClick={() => onSort(columnKey)}
-        className="cursor-pointer tracking-wide uppercase hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="cursor-pointer hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         {header}
         <span aria-hidden="true" className="ml-1 font-mono">

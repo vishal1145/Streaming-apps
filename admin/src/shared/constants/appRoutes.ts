@@ -2,6 +2,7 @@ export const APP_ROUTES = {
   dashboard: "/",
   signIn: "/sign-in",
   titles: "/titles",
+  title: "/titles/:titleId",
   uploads: "/uploads",
   categories: "/categories",
   homeRows: "/home-rows",
@@ -13,3 +14,7 @@ export const APP_ROUTES = {
   auditLog: "/audit-log",
   settings: "/settings",
 };
+
+export function titlePath(titleId: string): string {
+  return APP_ROUTES.title.replace(":titleId", encodeURIComponent(titleId));
+}

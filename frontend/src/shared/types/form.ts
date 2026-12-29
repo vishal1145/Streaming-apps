@@ -12,3 +12,10 @@ export type FieldShellProps = FieldTexts & Readonly<{ children: (control: FieldC
 
 export type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> &
   FieldTexts & { variant?: "default" | "code"; ref?: Ref<HTMLInputElement> };
+
+export type SearchFieldProps = Readonly<{
+  label: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  onEnter?: () => void;
+}>;

@@ -27,9 +27,31 @@ export type SvgIconProps = Readonly<{ className?: string; isFilled?: boolean; ch
 
 export type IconProps = Readonly<{ className?: string }>;
 
-export type ChipProps = Readonly<{ label: string; isPressed: boolean; onPress: () => void }>;
+export type GlyphIconProps = Readonly<{ className?: string; path: string }>;
 
-export type StatusTone = "plain" | "ok" | "warn" | "bad";
+export type ChipProps = Readonly<{ label: string; count?: number; isPressed: boolean; onPress: () => void }>;
+
+export type ChipOption<Value extends string> = Readonly<{ value: Value; label: string; count?: number }>;
+
+export type ChipGroupProps<Value extends string> = Readonly<{
+  label: string;
+  options: readonly ChipOption<Value>[];
+  selected: Value;
+  onSelect: (value: Value) => void;
+  className?: string;
+}>;
+
+export type ThumbnailSize = "sm" | "md" | "full";
+
+export type ThumbnailProps = Readonly<{ imageUrl: string; alt?: string; size?: ThumbnailSize; className?: string }>;
+
+export type ThumbnailTextProps = Readonly<{ imageUrl: string; heading: string; note: string; size?: ThumbnailSize }>;
+
+export type PersonTextProps = Readonly<{ name: string; note: string }>;
+
+export type MoveButtonsProps = Readonly<{ name: string; onMove: (step: -1 | 1) => void }>;
+
+export type StatusTone = "plain" | "ok" | "busy" | "warn" | "bad";
 
 export type StatusTextProps = Readonly<{ text: string; tone?: StatusTone }>;
 

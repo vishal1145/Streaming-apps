@@ -1,9 +1,6 @@
-import type { ButtonTone } from "@/shared/types";
+import type { Film, FilmKind } from "@/features/catalog";
 
-export type HomeIntroText = Readonly<{
-  heading: string;
-  explanation: string;
-  action: string;
-  address: string;
-  tone: ButtonTone;
-}>;
+export type VisitorFilter =
+  Readonly<{ kind: FilmKind | "ALL"; language: null }> | Readonly<{ kind: "ALL"; language: string }>;
+
+export type ViewerChip = Readonly<{ label: string; matches: (film: Film) => boolean }>;

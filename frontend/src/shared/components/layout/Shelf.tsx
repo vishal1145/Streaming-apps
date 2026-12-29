@@ -1,38 +1,32 @@
 "use client";
 
-import { useRef } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "@/shared/components/icons/commonIcons";
-import { IconButton } from "@/shared/components/ui/IconButton";
+import { useState } from "react";
+import { classNames } from "@/shared/lib/classNames";
 import type { ShelfProps } from "@/shared/types";
+import { SectionHeading } from "./SectionHeading";
 
-const _SHARE_OF_RAIL_PER_PRESS = 0.85;
-
-export function Shelf({ title, action, children }: ShelfProps) {
-  const railRef = useRef<HTMLDivElement>(null);
-
-  function scrollRail(direction: 1 | -1) {
-    const rail = railRef.current;
-    if (rail === null) return;
-    rail.scrollBy({ left: direction * rail.clientWidth * _SHARE_OF_RAIL_PER_PRESS, behavior: "smooth" });
-  }
+export function Shelf({ title, note, canShowAll = false, children }: ShelfProps) {
+  const [showsAll, setShowsAll] = useState(false);
 
   return (
-    <section aria-label={title} className="flex flex-col gap-3">
-      <header className="flex items-end justify-between gap-4">
-        <h2 className="font-display text-2xl uppercase">{title}</h2>
-        <div className="flex items-center gap-2">
-          {action}
-          <IconButton label={`Scroll ${title} back`} className="max-sm:hidden" onClick={() => scrollRail(-1)}>
-            <ChevronLeftIcon />
-          </IconButton>
-          <IconButton label={`Scroll ${title} on`} className="max-sm:hidden" onClick={() => scrollRail(1)}>
-            <ChevronRightIcon />
-          </IconButton>
-        </div>
-      </header>
-      <div ref={railRef} className="shelf-rail flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
-        {children}
-      </div>
+    <section aria-label={title} className="mt-8 first:mt-0">
+      <SectionHeading
+        title={title}
+        note={note}
+        action={
+          canShowAll ? (
+            <button
+              type="button"
+              aria-expanded={showsAll}
+              onClick={() => setShowsAll((wasShowing) => !wasShowing)}
+              className="cursor-pointer rounded-md text-sm font-bold text-soft hover:text-strong hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {showsAll ? "Show less" : "Show all"}
+            </button>
+          ) : null
+        }
+      />
+      <div className={classNames("-mx-2", showsAll ? "poster-grid" : "poster-shelf")}>{children}</div>
     </section>
   );
 }

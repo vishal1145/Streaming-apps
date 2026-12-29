@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@test/renderWithProviders";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -11,45 +11,59 @@ function Icon() {
 }
 
 const MODULES: AdminModule[] = [
-  { name: "dashboard", routes: [], navigation: [{ label: "Dashboard", path: "/", icon: Icon }] },
+  { name: "dashboard", routes: [], navigation: [{ label: "Today", path: "/", icon: Icon, group: "overview" }] },
+  { name: "comments", routes: [], navigation: [{ label: "Comments", path: "/comments", icon: Icon, group: "people" }] },
   {
     name: "admins",
     routes: [],
     capability: "manageAdmins",
-    navigation: [{ label: "Admins", path: "/admins", icon: Icon }],
+    navigation: [{ label: "Admins", path: "/admins", icon: Icon, group: "studio" }],
   },
 ];
-
+const SLOTS = {
+  search: <input aria-label="Jump" />,
+  statusBar: <p>Nothing is converting</p>,
+  badges: { "/comments": 3 },
+};
 const ADMIN = { id: "1", email: "asha@kissa.test", displayName: "Asha Rao", role: "ADMIN" as const };
+
+function renderShell() {
+  renderWithProviders(<AdminShell adminModules={MODULES} slots={SLOTS} />);
+  return within(screen.getByRole("navigation", { name: "Main" }));
+}
 
 describe("AdminShell", () => {
   beforeEach(() => useSessionStore.getState().establish(ADMIN));
 
   it("lists only the areas the signed-in role may open", () => {
-    renderWithProviders(<AdminShell adminModules={MODULES} />);
+    const dock = renderShell();
 
-    expect(screen.getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Admins" })).not.toBeInTheDocument();
+    expect(dock.getByRole("link", { name: "Today" })).toBeInTheDocument();
+    expect(dock.queryByRole("link", { name: "Admins" })).not.toBeInTheDocument();
   });
 
-  it("shows who is signed in", () => {
-    renderWithProviders(<AdminShell adminModules={MODULES} />);
-
-    expect(screen.getByText("Asha Rao")).toBeInTheDocument();
-    expect(screen.getByText("AR")).toBeInTheDocument();
+  it("shows how many comments are waiting", () => {
+    expect(within(renderShell().getByRole("link", { name: "Comments" })).getByText("3")).toBeInTheDocument();
   });
 
-  it("remembers when the sidebar is pinned open", async () => {
-    renderWithProviders(<AdminShell adminModules={MODULES} />);
+  it("shows the search and what is converting", () => {
+    renderShell();
 
-    await userEvent.click(screen.getByRole("button", { name: "Keep sidebar open" }));
-
-    expect(window.localStorage.getItem("kissa-admin:rail-pinned")).toBe("1");
+    expect(screen.getByRole("textbox", { name: "Jump" })).toBeInTheDocument();
+    expect(screen.getByText("Nothing is converting")).toBeInTheDocument();
   });
 
-  it("switches between light and dark", async () => {
-    renderWithProviders(<AdminShell adminModules={MODULES} />);
+  it("opens the account menu and closes it with Escape", async () => {
+    renderShell();
+    await userEvent.click(screen.getByRole("button", { name: "Account of Asha Rao" }));
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
 
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
+  });
+
+  it("switches between white and dark", async () => {
+    renderShell();
     await userEvent.click(screen.getByRole("button", { name: "Switch to dark theme" }));
 
     expect(document.documentElement).toHaveClass("dark");

@@ -1,29 +1,39 @@
+import { Outlet } from "react-router";
 import type { RouteObject } from "react-router";
 import type { AdminModule } from "@/core/navigation";
-import { AdminShell } from "@/layouts/AdminShell";
+import { AppShellSkeleton } from "@/shared/components/feedback/AppShellSkeleton";
 import { ADMIN_MODULES, PUBLIC_MODULES } from "../adminModules";
+import { StudioShell } from "../shell/StudioShell";
 import { NotFoundPage } from "./NotFoundPage";
 import { RequireCapability } from "./RequireCapability";
 import { RequireSignedIn } from "./RequireSignedIn";
 
-function _routesOf(adminModule: AdminModule): RouteObject[] {
-  const capability = adminModule.capability;
-  if (capability === undefined) return [...adminModule.routes];
-  return adminModule.routes.map((route) => ({
-    ...route,
-    element: <RequireCapability capability={capability}>{route.element}</RequireCapability>,
-  }));
+function _guardedRoutesOf({ capability, routes }: AdminModule): RouteObject {
+  if (capability === undefined) return { children: [...routes] };
+  return {
+    element: (
+      <RequireCapability capability={capability}>
+        <Outlet />
+      </RequireCapability>
+    ),
+    children: [...routes],
+  };
 }
 
 export const ROUTE_TREE: RouteObject[] = [
-  ...PUBLIC_MODULES.flatMap((publicModule) => publicModule.routes),
   {
-    element: (
-      <RequireSignedIn>
-        <AdminShell adminModules={ADMIN_MODULES} />
-      </RequireSignedIn>
-    ),
-    children: ADMIN_MODULES.flatMap(_routesOf),
+    hydrateFallbackElement: <AppShellSkeleton />,
+    children: [
+      ...PUBLIC_MODULES.flatMap((publicModule) => publicModule.routes),
+      {
+        element: (
+          <RequireSignedIn>
+            <StudioShell />
+          </RequireSignedIn>
+        ),
+        children: ADMIN_MODULES.map(_guardedRoutesOf),
+      },
+      { path: "*", element: <NotFoundPage /> },
+    ],
   },
-  { path: "*", element: <NotFoundPage /> },
 ];

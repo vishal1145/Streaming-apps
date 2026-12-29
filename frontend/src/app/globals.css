@@ -38,6 +38,7 @@
   --warn: #f2b84b;
   --bad: #ff6f61;
   --glow-share: 30%;
+  --stage-share: 30%;
 }
 
 .light {
@@ -54,6 +55,7 @@
   --warn: #955a00;
   --bad: #bf3a2b;
   --glow-share: 34%;
+  --stage-share: 24%;
 }
 
 html,
@@ -64,7 +66,7 @@ body {
 @property --tint {
   syntax: "<color>";
   inherits: true;
-  initial-value: #8a4a26;
+  initial-value: #1f5a63;
 }
 
 :root {
@@ -84,18 +86,10 @@ body {
 
 .wordmark {
   display: block;
-  width: 6rem;
+  width: clamp(4.25rem, 18vw, 6rem);
   aspect-ratio: 714 / 350;
   background: var(--strong);
   mask: url("/brand/kissa-wordmark-white.svg") center / contain no-repeat;
-}
-
-.shelf-rail {
-  scrollbar-width: none;
-}
-
-.shelf-rail::-webkit-scrollbar {
-  display: none;
 }
 
 .shimmer {
@@ -108,7 +102,136 @@ body {
   }
 }
 
+.app-shell {
+  position: relative;
+  display: grid;
+  height: 100dvh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.film-tinted {
+  --glow: var(--tint);
+  --ground: color-mix(in srgb, var(--tint) 13%, #0b0a09);
+  --panel: color-mix(in srgb, var(--tint) 13%, #161412);
+  --tile: color-mix(in srgb, var(--tint) 15%, #26221e);
+  --raised: color-mix(in srgb, var(--tint) 17%, #332d27);
+  --stage-share: 55%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 38%, #0b0a09) 0, var(--ground) 46%);
+}
+
+.light .film-tinted {
+  --ground: color-mix(in srgb, var(--tint) 7%, #f6f0e6);
+  --panel: color-mix(in srgb, var(--tint) 3%, #fffaf2);
+  --tile: color-mix(in srgb, var(--tint) 8%, #f3eadc);
+  --raised: color-mix(in srgb, var(--tint) 13%, #e8dccb);
+  --stage-share: 24%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 26%, #f6f0e6) 0, var(--ground) 46%);
+}
+
+.stage-glow {
+  background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--glow) var(--stage-share), var(--panel)) 0,
+      var(--panel) 23rem
+    )
+    local;
+}
+
+.slim-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--raised) transparent;
+}
+
+.poster-shelf {
+  --shelf-item-width: clamp(8.25rem, 13.6vw, 12.25rem);
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.poster-shelf > .shelf-item {
+  flex: none;
+  width: var(--shelf-item-width);
+  scroll-snap-align: start;
+}
+
+.poster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(8.25rem, 13.6vw, 12.25rem), 1fr));
+}
+
+.poster-grid > .shelf-item {
+  min-width: 0;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 45%), 1fr));
+  gap: 0.375rem;
+}
+
+.sign-up-banner {
+  background: linear-gradient(90deg, #d9603b, #ff7a59 55%, #f2a65a);
+  color: #1c0f0a;
+}
+
+.drift {
+  animation: drift 18s ease-in-out infinite alternate paused;
+}
+
+.drift-on,
+.drift-on-hover:hover .drift,
+.drift-on-hover:focus-visible .drift {
+  animation-play-state: running;
+}
+
+@keyframes drift {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.15) translate(-2.5%, -1.5%);
+  }
+}
+
+.mini-screen {
+  animation: mini-screen-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes mini-screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.94);
+  }
+}
+
+.dimmable,
+.dimmable-bar {
+  transition: opacity 0.6s;
+}
+
+.lights-off .dimmable,
+.lights-off .dimmable-bar:not(:hover, :focus-within) {
+  opacity: 0.1;
+}
+
+.lights-off .stage-glow {
+  background: #000;
+}
+
+@media (width >= 80rem) {
+  .film-tinted:has(> div > aside) .mini-screen {
+    right: 23.25rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .drift,
+  .mini-screen,
   .shimmer {
     animation: none;
   }

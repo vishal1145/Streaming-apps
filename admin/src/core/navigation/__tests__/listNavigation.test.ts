@@ -7,18 +7,18 @@ function Icon() {
 }
 
 const MODULES: AdminModule[] = [
-  { name: "dashboard", routes: [], navigation: [{ label: "Dashboard", path: "/", icon: Icon }] },
+  { name: "dashboard", routes: [], navigation: [{ label: "Dashboard", path: "/", icon: Icon, group: "content" }] },
   {
     name: "titles",
     routes: [],
     capability: "manageTitles",
-    navigation: [{ label: "Titles", path: "/titles", icon: Icon }],
+    navigation: [{ label: "Titles", path: "/titles", icon: Icon, group: "content" }],
   },
   {
     name: "admins",
     routes: [],
     capability: "manageAdmins",
-    navigation: [{ label: "Admins", path: "/admins", icon: Icon }],
+    navigation: [{ label: "Admins", path: "/admins", icon: Icon, group: "content" }],
   },
   { name: "auth", routes: [] },
 ];

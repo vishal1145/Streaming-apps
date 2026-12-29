@@ -1,2 +1,2 @@
 export { listNavigation } from "./listNavigation";
-export type { AdminModule, IconProps, NavigationEntry } from "./types/module";
+export type { AdminModule, BadgeByPath, IconProps, NavigationEntry, NavigationGroup, ShellSlots } from "./types/module";

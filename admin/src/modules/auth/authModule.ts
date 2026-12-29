@@ -1,7 +1,12 @@
 import type { AdminModule } from "@/core/navigation";
-import { AUTH_ROUTES } from "./routes";
+import { APP_ROUTES } from "@/shared/constants/appRoutes";
 
 export const authModule: AdminModule = {
   name: "auth",
-  routes: AUTH_ROUTES,
+  routes: [
+    {
+      path: APP_ROUTES.signIn,
+      lazy: async () => ({ Component: (await import("./pages/SignInPage")).SignInPage }),
+    },
+  ],
 };

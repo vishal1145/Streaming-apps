@@ -21,9 +21,9 @@ export function DataTable<Row, Id extends RowId>({
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-line text-xs tracking-wide text-soft uppercase">
+          <tr className="border-b border-line text-soft">
             {selection ? (
-              <th scope="col" className="w-10 py-3 pr-2">
+              <th scope="col" className="hidden w-10 p-3 md:table-cell">
                 <Checkbox
                   label="Select every row"
                   isLabelHidden
@@ -39,6 +39,7 @@ export function DataTable<Row, Id extends RowId>({
                 header={column.header}
                 columnKey={column.key}
                 isNumeric={column.isNumeric ?? false}
+                isHiddenOnPhone={column.isHiddenOnPhone ?? false}
                 sortOrder={sortOrder}
                 onSort={column.isSortable ? onSort : undefined}
               />
@@ -49,9 +50,9 @@ export function DataTable<Row, Id extends RowId>({
           {rows.map((row) => {
             const id = readRowId(row);
             return (
-              <tr key={id} className="border-b border-line/60 transition-colors hover:bg-tile/60">
+              <tr key={id} className="table-row-pill transition-colors">
                 {selection ? (
-                  <td className="py-3 pr-2">
+                  <td className="hidden p-3 md:table-cell">
                     <Checkbox
                       label="Select this row"
                       isLabelHidden
@@ -63,7 +64,11 @@ export function DataTable<Row, Id extends RowId>({
                 {columns.map((column) => (
                   <td
                     key={column.key}
-                    className={classNames("py-3 pr-4 text-strong", column.isNumeric && "text-right font-mono")}
+                    className={classNames(
+                      "p-3 text-strong",
+                      column.isNumeric && "text-right font-bold",
+                      column.isHiddenOnPhone && "hidden md:table-cell",
+                    )}
                   >
                     {column.renderCell(row)}
                   </td>

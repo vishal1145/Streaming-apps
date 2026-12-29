@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { TextField } from "../form/TextField";
 import { Shelf } from "../layout/Shelf";
 import { Dialog } from "../overlay/Dialog";
@@ -14,16 +14,15 @@ describe("viewer building blocks", () => {
     expect(screen.getByText("Kissa original")).toBeInTheDocument();
   });
 
-  it("names a shelf and gives it two scroll buttons", () => {
+  it("opens a shelf out and folds it back", () => {
     render(
-      <Shelf title="Trending now">
+      <Shelf title="Trending now" canShowAll>
         <p>First poster</p>
       </Shelf>,
     );
-    const shelf = screen.getByRole("region", { name: "Trending now" });
+    fireEvent.click(screen.getByRole("button", { name: "Show all" }));
 
-    expect(within(shelf).getByRole("button", { name: "Scroll Trending now back" })).toBeInTheDocument();
-    expect(within(shelf).getByRole("button", { name: "Scroll Trending now on" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show less" })).toHaveAttribute("aria-expanded", "true");
   });
 
   it("tells a screen reader whether a chip is pressed", () => {

@@ -12,7 +12,7 @@ export function Poster({
   sizes = _SIZES_ON_A_SHELF,
 }: PosterProps) {
   return (
-    <div className="@container relative aspect-2/3 w-full overflow-hidden rounded-xl bg-tile">
+    <div className="@container relative aspect-2/3 w-full overflow-hidden rounded-xl bg-tile text-left">
       <Image
         src={imageUrl}
         alt=""

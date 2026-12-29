@@ -1,3 +1,4 @@
+export type * from "./chart";
 export type * from "./data";
 export type * from "./feedback";
 export type * from "./form";

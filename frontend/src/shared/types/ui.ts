@@ -29,6 +29,10 @@ export type SvgIconProps = Readonly<{ className?: string; isFilled?: boolean; ch
 
 export type IconProps = Readonly<{ className?: string }>;
 
+export type PlayMarkProps = Readonly<{ className?: string }>;
+
+export type ProgressLineProps = Readonly<{ percent: number; className?: string }>;
+
 export type PosterProps = Readonly<{
   title: string;
   imageUrl: string;
@@ -37,4 +41,18 @@ export type PosterProps = Readonly<{
   sizes?: string;
 }>;
 
-export type ShelfProps = Readonly<{ title: string; action?: ReactNode; children: ReactNode }>;
+export type Crop = Readonly<{ left: number; top: number; zoom: number }>;
+
+export type StillProps = Readonly<{
+  imageUrl: string;
+  description?: string;
+  sizes?: string;
+  isDrifting?: boolean;
+  crop?: Crop;
+  frame?: string;
+  className?: string;
+}>;
+
+export type SectionHeadingProps = Readonly<{ title: string; note?: string; action?: ReactNode }>;
+
+export type ShelfProps = Readonly<{ title: string; note?: string; canShowAll?: boolean; children: ReactNode }>;

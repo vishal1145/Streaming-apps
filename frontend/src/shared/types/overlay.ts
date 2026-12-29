@@ -7,3 +7,12 @@ export type DialogProps = Readonly<{
   children: ReactNode;
   footer?: ReactNode;
 }>;
+
+export type ModalFrameProps = Readonly<{
+  isOpen: boolean;
+  onClose: () => void;
+  className?: string;
+  children: ReactNode;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+}>;

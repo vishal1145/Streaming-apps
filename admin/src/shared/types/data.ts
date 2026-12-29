@@ -7,6 +7,7 @@ export type TableColumn<Row> = Readonly<{
   renderCell: (row: Row) => ReactNode;
   isNumeric?: boolean;
   isSortable?: boolean;
+  isHiddenOnPhone?: boolean;
 }>;
 
 export type TableSelection<Id extends RowId> = Readonly<{
@@ -27,6 +28,7 @@ export type DataTableProps<Row, Id extends RowId> = Readonly<{
 
 export type ColumnHeaderProps = Readonly<{
   header: string;
+  isHiddenOnPhone: boolean;
   columnKey: string;
   isNumeric: boolean;
   sortOrder?: SortOrder;

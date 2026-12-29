@@ -1,26 +1,22 @@
-import type { ReactNode } from "react";
 import type { SignedInUser } from "@/core/auth/types/session";
-import type { AdminModule, NavigationEntry } from "@/core/navigation/types/module";
+import type { AdminModule, BadgeByPath, NavigationEntry, ShellSlots } from "@/core/navigation/types/module";
 
-export type AdminShellProps = Readonly<{ adminModules: readonly AdminModule[] }>;
+export type AdminShellProps = Readonly<{ adminModules: readonly AdminModule[]; slots: ShellSlots }>;
 
-export type RailLabelProps = Readonly<{ className?: string; children: ReactNode }>;
+export type NavigationProps = Readonly<{ entries: readonly NavigationEntry[]; badges: BadgeByPath }>;
 
-export type RailNavigationProps = Readonly<{ entries: readonly NavigationEntry[]; onNavigate: () => void }>;
+export type DockLinkProps = Readonly<{ entry: NavigationEntry; badge?: number }>;
 
-export type RailAccountProps = Readonly<{ user: SignedInUser }>;
+export type TopBarProps = Readonly<{ user: SignedInUser; search: ShellSlots["search"] }>;
 
-export type RailBrandProps = Readonly<{ isPinned: boolean; onTogglePin: () => void }>;
+export type AccountMenuProps = Readonly<{ user: SignedInUser }>;
 
-export type RailState = Readonly<{
-  isPinned: boolean;
-  isOpen: boolean;
-  isMobileOpen: boolean;
-  togglePin: () => void;
-  setIsHovered: (isHovered: boolean) => void;
-  setIsMobileOpen: (isMobileOpen: boolean) => void;
+export type AccountActionsProps = Readonly<{ user: SignedInUser }>;
+
+export type PhoneBarProps = NavigationProps & AccountActionsProps;
+
+export type PhoneMenuProps = Readonly<{
+  entries: readonly NavigationEntry[];
+  user: SignedInUser;
+  onClose: () => void;
 }>;
-
-export type RailProps = Readonly<{ rail: RailState; entries: readonly NavigationEntry[]; user: SignedInUser | null }>;
-
-export type ShellHeaderProps = Readonly<{ onOpenMenu: () => void }>;

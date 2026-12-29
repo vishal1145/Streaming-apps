@@ -28,6 +28,7 @@ export type SearchFieldProps = Readonly<{
 
 export type SwitchProps = Readonly<{
   label: string;
+  isLabelHidden?: boolean;
   description?: string;
   isOn: boolean;
   onToggle: (isOn: boolean) => void;

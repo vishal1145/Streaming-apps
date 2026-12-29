@@ -22,6 +22,7 @@
   --color-inverse: var(--inverse);
   --color-soft: var(--soft);
   --color-line: var(--line);
+  --color-coral: var(--coral);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
@@ -36,6 +37,10 @@
   --inverse: #fffaf2;
   --soft: #6b5d50;
   --line: rgb(42 32 25 / 0.12);
+  --coral: #b8401f;
+  --glow: #f2b98a;
+  --page-glow: 34%;
+  --stage-glow: 26%;
   --ok: #1f7a3d;
   --warn: #955a00;
   --bad: #bf3a2b;
@@ -50,6 +55,10 @@
   --inverse: #17120e;
   --soft: #b9ad9f;
   --line: rgb(247 240 230 / 0.1);
+  --coral: #ff7a59;
+  --glow: #8a4a26;
+  --page-glow: 30%;
+  --stage-glow: 34%;
   --ok: #5fd38d;
   --warn: #f2b84b;
   --bad: #ff6f61;
@@ -66,7 +75,65 @@ body {
 }
 
 .app-backdrop {
-  background: var(--ground);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--glow) var(--page-glow), var(--ground)) 0,
+    var(--ground) 46%
+  );
+}
+
+.stage-glow {
+  background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--glow) var(--stage-glow), var(--panel)) 0,
+      var(--panel) 400px
+    )
+    local;
+}
+
+.dock-icon {
+  width: clamp(34px, calc((100vh - 236px) / 14.5), 46px);
+  height: clamp(34px, calc((100vh - 236px) / 14.5), 46px);
+}
+
+.lane-failed {
+  background: repeating-linear-gradient(-45deg, var(--bad) 0 6px, transparent 6px 12px);
+}
+
+.table-row-pill:hover > td {
+  background: var(--tile);
+}
+
+.table-row-pill > td:first-child {
+  border-radius: 0.5rem 0 0 0.5rem;
+}
+
+.table-row-pill > td:last-child {
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.film-reel {
+  --reel: var(--soft);
+  background:
+    radial-gradient(circle at 50% 22%, var(--panel) 0 7px, transparent 8px),
+    radial-gradient(circle at 76% 64%, var(--panel) 0 7px, transparent 8px),
+    radial-gradient(circle at 24% 64%, var(--panel) 0 7px, transparent 8px),
+    radial-gradient(circle, var(--panel) 0 4px, var(--reel) 5px);
+}
+
+.film-reel-turning {
+  --reel: var(--strong);
+  animation: reel-turn 2.6s linear infinite;
+}
+
+@keyframes reel-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.slim-scroll {
+  scrollbar-width: thin;
 }
 
 .surface-card {
@@ -76,14 +143,6 @@ body {
 
 .ruler {
   background-image: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 10%);
-}
-
-.nav-scroll {
-  scrollbar-width: none;
-}
-
-.nav-scroll::-webkit-scrollbar {
-  display: none;
 }
 
 .shimmer {
@@ -111,6 +170,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .film-reel-turning,
   .shimmer::after {
     animation: none;
   }

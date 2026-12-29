@@ -1,38 +1,26 @@
 import { Outlet } from "react-router";
 import { useSessionStore } from "@/core/auth/sessionStore";
 import { listNavigation } from "@/core/navigation/listNavigation";
-import { Rail } from "./Rail";
-import { RAIL_COLLAPSED_PX, RAIL_OPEN_PX } from "./railSizes";
-import { ShellHeader } from "./ShellHeader";
+import { Dock } from "./Dock";
+import { PhoneBar } from "./PhoneBar";
+import { TopBar } from "./TopBar";
 import type { AdminShellProps } from "./types/props";
-import { useRail } from "./useRail";
 
-export function AdminShell({ adminModules }: AdminShellProps) {
+export function AdminShell({ adminModules, slots }: AdminShellProps) {
   const user = useSessionStore((session) => session.user);
-  const rail = useRail();
-  const entries = listNavigation(adminModules, user?.role ?? null);
+  if (user === null) return null;
+
+  const entries = listNavigation(adminModules, user.role);
 
   return (
-    <div className="app-backdrop flex h-full text-zinc-700 dark:text-zinc-300">
-      {rail.isMobileOpen ? (
-        <div
-          className="fixed inset-0 z-40 bg-zinc-900/50 md:hidden"
-          aria-hidden="true"
-          onClick={() => rail.setIsMobileOpen(false)}
-        />
-      ) : null}
-      <div
-        className="hidden shrink-0 transition-[width] duration-200 ease-out md:block"
-        style={{ width: rail.isPinned ? RAIL_OPEN_PX : RAIL_COLLAPSED_PX }}
-        aria-hidden="true"
-      />
-      <Rail rail={rail} entries={entries} user={user} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <ShellHeader onOpenMenu={() => rail.setIsMobileOpen(true)} />
-        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6 lg:p-7">
-          <Outlet />
-        </main>
+    <div className="app-backdrop grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto_auto] gap-1.5 p-1.5 text-strong md:gap-2 md:p-2">
+      <TopBar user={user} search={slots.search} />
+      <div className="grid min-h-0 gap-2 md:grid-cols-[4.5rem_minmax(0,1fr)]">
+        <Dock entries={entries} badges={slots.badges} />
+        <Outlet />
       </div>
+      <footer aria-label="Converting now">{slots.statusBar}</footer>
+      <PhoneBar entries={entries} badges={slots.badges} user={user} />
     </div>
   );
 }
