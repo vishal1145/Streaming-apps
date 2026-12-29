@@ -55,7 +55,7 @@ describe("SessionMenu", () => {
 
     expect(await screen.findByRole("link", { name: "Log in" })).toBeInTheDocument();
     expect(screen.getByText("You are signed out.")).toBeInTheDocument();
-    expect(requestsTo(SIGN_OUT_PATH)[0]).toMatchObject({ method: "POST", credentials: "include" });
+    expect(requestsTo(SIGN_OUT_PATH)[0]).toMatchObject({ method: "post", withCredentials: true });
   });
 
   it("keeps the viewer signed in and says so when the server could not sign them out", async () => {

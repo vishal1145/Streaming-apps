@@ -14,13 +14,13 @@ describe("httpClient", () => {
   it("returns the reply body", async () => {
     server.use(http.get(apiUrl("/titles"), () => HttpResponse.json([{ id: "1" }])));
 
-    await expect(httpClient.get("/titles")).resolves.toEqual([{ id: "1" }]);
+    await expect(httpClient.get("/titles")).resolves.toMatchObject({ data: [{ id: "1" }] });
   });
 
-  it("returns nothing for an empty reply", async () => {
+  it("accepts an empty reply", async () => {
     server.use(http.post(apiUrl("/auth/sign-out"), () => new HttpResponse(null, { status: 204 })));
 
-    await expect(httpClient.post("/auth/sign-out")).resolves.toBeUndefined();
+    await expect(httpClient.post("/auth/sign-out")).resolves.toMatchObject({ status: 204 });
   });
 
   it("turns a failed reply into an error that carries the server's message", async () => {

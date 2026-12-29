@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { answerRequests, fetchMock, replyWith, requestsTo } from "@/test/fakeServer";
+import { answerRequests, requestMock, replyWith, requestsTo } from "@/test/fakeServer";
 import { renderAsGuest, TEST_VIEWER } from "@/test/renderWithSession";
 import { RequireGuest } from "../components/RequireGuest";
 import { SignInScreen } from "../components/SignInScreen";
@@ -59,9 +59,9 @@ describe("signing in with a mailed code", () => {
     expect(await screen.findByLabelText("Six-digit code")).toBeInTheDocument();
     expect(screen.getByText(/We mailed it to viewer@example.com/u)).toBeInTheDocument();
     expect(requestsTo(SEND_CODE_PATH)[0]).toMatchObject({
-      method: "POST",
-      credentials: "include",
-      body: JSON.stringify({ email: "viewer@example.com" }),
+      method: "post",
+      withCredentials: true,
+      data: JSON.stringify({ email: "viewer@example.com" }),
     });
   });
 
@@ -100,7 +100,7 @@ describe("signing in with a mailed code", () => {
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/my-list"));
     expect(requestsTo(VERIFY_CODE_PATH)[0]).toMatchObject({
-      body: JSON.stringify({ email: "viewer@example.com", code: "123456" }),
+      data: JSON.stringify({ email: "viewer@example.com", code: "123456" }),
     });
     expect(requestsTo("/auth/session")).toHaveLength(0);
   });
@@ -131,7 +131,7 @@ describe("signing in with Google", () => {
   it("is hidden when the server says it is not set up", async () => {
     renderSignIn();
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    await waitFor(() => expect(requestMock).toHaveBeenCalled());
     expect(screen.queryByRole("link", { name: "Continue with Google" })).not.toBeInTheDocument();
   });
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type * as zod from "zod";
-import { readErrorMessage } from "@/core/error-handling";
+import { toAppError } from "@/core/error-handling";
 import { useSendCode } from "../mutations/useSendCode";
 import { useVerifyCode } from "../mutations/useVerifyCode";
 import { EMAIL_SCHEMA, SIGN_IN_CODE_SCHEMA } from "../schemas/signInSchemas";
@@ -22,7 +22,7 @@ export function useSignIn() {
   }
 
   function showError(error: unknown): void {
-    setProblem(readErrorMessage(error));
+    setProblem(toAppError(error).message);
   }
 
   function sendCode(typedEmail: string): void {

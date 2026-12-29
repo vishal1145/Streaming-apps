@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { forgetViewer } from "@/core/auth";
-import { readErrorMessage } from "@/core/error-handling";
+import { toAppError } from "@/core/error-handling";
 import { httpClient } from "@/core/http";
 import { notify } from "@/shared/lib/notify";
 
@@ -22,7 +22,7 @@ export function useSignOut() {
       notify("You are signed out.");
     },
     onError(error) {
-      notify(readErrorMessage(error));
+      notify(toAppError(error).message);
     },
   });
 }

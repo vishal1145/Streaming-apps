@@ -1,14 +1,13 @@
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { forgetViewer } from "@/core/auth";
-import { ApiError } from "@/core/error-handling";
+import { AppError } from "@/core/error-handling";
 
 const _STALE_AFTER_MS = 60_000;
 const _RETRY_COUNT = 1;
-const _NOT_SIGNED_IN_STATUS = 401;
 
 export function createQueryClient(): QueryClient {
   function forgetViewerWhenNotSignedIn(error: unknown): void {
-    if (error instanceof ApiError && error.status === _NOT_SIGNED_IN_STATUS) forgetViewer(queryClient);
+    if (error instanceof AppError && error.kind === "authentication") forgetViewer(queryClient);
   }
 
   const queryClient = new QueryClient({

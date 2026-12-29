@@ -1,1 +1,1 @@
-export { PUBLIC_ENV } from "./publicEnv";
+export { environment } from "./environment";

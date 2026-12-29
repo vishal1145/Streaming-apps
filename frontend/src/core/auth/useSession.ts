@@ -11,8 +11,8 @@ const _SESSION_ENDPOINT = "/auth/session";
 const _SESSION_KEY = ["session"] as const;
 
 async function _fetchViewer(): Promise<Viewer | null> {
-  const reply = await httpClient.get(_SESSION_ENDPOINT);
-  return validateServerData(SESSION_REPLY_SCHEMA, reply).user;
+  const response = await httpClient.get(_SESSION_ENDPOINT);
+  return validateServerData(SESSION_REPLY_SCHEMA, response.data).user;
 }
 
 function _replaceViewer(queryClient: QueryClient, viewer: Viewer | null): void {

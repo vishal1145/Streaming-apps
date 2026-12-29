@@ -6,10 +6,10 @@ import { VERIFY_REPLY_SCHEMA } from "../schemas/signInSchemas";
 import type { SignInCode } from "../types";
 
 export async function requestSignInCode(email: string): Promise<void> {
-  await httpClient.post(AUTH_ENDPOINTS.requestCode, { body: { email } });
+  await httpClient.post(AUTH_ENDPOINTS.requestCode, { email });
 }
 
 export async function verifySignInCode(signInCode: SignInCode): Promise<SignedInUser> {
-  const reply = await httpClient.post(AUTH_ENDPOINTS.verifyCode, { body: signInCode });
-  return validateServerData(VERIFY_REPLY_SCHEMA, reply).user;
+  const response = await httpClient.post(AUTH_ENDPOINTS.verifyCode, signInCode);
+  return validateServerData(VERIFY_REPLY_SCHEMA, response.data).user;
 }

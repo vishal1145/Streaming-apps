@@ -11,8 +11,8 @@ import type { SignInCode } from "../types/signIn";
 const _VERIFY_CODE_ENDPOINT = "/auth/email/verify-code";
 
 async function _verifyCode(signInCode: SignInCode): Promise<Viewer> {
-  const reply = await httpClient.post(_VERIFY_CODE_ENDPOINT, { body: signInCode });
-  return validateServerData(SIGNED_IN_REPLY_SCHEMA, reply).user;
+  const response = await httpClient.post(_VERIFY_CODE_ENDPOINT, signInCode);
+  return validateServerData(SIGNED_IN_REPLY_SCHEMA, response.data).user;
 }
 
 export function useVerifyCode() {

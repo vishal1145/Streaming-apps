@@ -5,6 +5,6 @@ import { SESSION_REPLY_SCHEMA } from "./sessionSchemas";
 import type { SignedInUser } from "./types/session";
 
 export async function fetchSession(): Promise<SignedInUser | null> {
-  const reply = await httpClient.get(AUTH_ENDPOINTS.session);
-  return validateServerData(SESSION_REPLY_SCHEMA, reply).user;
+  const response = await httpClient.get(AUTH_ENDPOINTS.session);
+  return validateServerData(SESSION_REPLY_SCHEMA, response.data).user;
 }

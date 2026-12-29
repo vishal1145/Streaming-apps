@@ -10,8 +10,8 @@ const _SIGN_IN_OPTIONS_ENDPOINT = "/auth/options";
 const _SIGN_IN_OPTIONS_KEY = ["sign-in-options"] as const;
 
 async function _fetchSignInOptions(): Promise<SignInOptions> {
-  const reply = await httpClient.get(_SIGN_IN_OPTIONS_ENDPOINT);
-  return validateServerData(SIGN_IN_OPTIONS_SCHEMA, reply);
+  const response = await httpClient.get(_SIGN_IN_OPTIONS_ENDPOINT);
+  return validateServerData(SIGN_IN_OPTIONS_SCHEMA, response.data);
 }
 
 export function useSignInOptions() {

@@ -1,10 +1,10 @@
 "use client";
 
-import { PUBLIC_ENV } from "@/core/config";
+import { environment } from "@/core/config";
 import { ButtonLink } from "@/shared/components/ui/ButtonLink";
 import { useSignInOptions } from "../queries/useSignInOptions";
 
-const _GOOGLE_START_URL = `${PUBLIC_ENV.NEXT_PUBLIC_API_URL}/auth/google/start`;
+const _GOOGLE_START_URL = `${environment.apiBaseUrl}/auth/google/start`;
 
 export function GoogleSignIn() {
   const { data: options } = useSignInOptions();

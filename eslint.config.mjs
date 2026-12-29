@@ -52,7 +52,7 @@ const PRIVATE_NAMES_START_WITH_UNDERSCORE = [
 const REPLIES_ARE_VALIDATED_NOT_CAST = [
   {
     selector: "CallExpression[callee.object.name='httpClient'][typeArguments]",
-    message: "Do not cast a reply. Check it with validateServerData(schema, reply).",
+    message: "Do not cast a reply. Check it with validateServerData(schema, response.data).",
   },
 ];
 
@@ -65,7 +65,6 @@ const PAGES_SHOW_QUERY_STATE_THROUGH_ONE_COMPONENT = [
 ];
 
 const ADMIN_LIBRARIES_WE_DECIDED_AGAINST = [
-  { name: "axios", message: "Use the fetch wrapper in core/http." },
   { name: "@reduxjs/toolkit", message: "Server data lives in TanStack Query, the session in Zustand." },
   { name: "react-redux", message: "Server data lives in TanStack Query, the session in Zustand." },
   { name: "lucide-react", message: "Icons are our own SVGs in shared/components/icons." },
@@ -74,7 +73,6 @@ const ADMIN_LIBRARIES_WE_DECIDED_AGAINST = [
 ];
 
 const LIBRARIES_WE_DECIDED_AGAINST = [
-  { name: "axios", message: "Use the fetch wrapper in core/http." },
   { name: "@reduxjs/toolkit", message: "Server data lives in TanStack Query, UI state in Zustand." },
   { name: "react-redux", message: "Server data lives in TanStack Query, UI state in Zustand." },
   { name: "framer-motion", message: "Keep the app light: use CSS transitions." },

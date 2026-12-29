@@ -3,7 +3,7 @@ import { act, render, screen } from "@testing-library/react";
 import { forgetViewer, rememberViewer, useSession } from "@/core/auth";
 import { httpClient } from "@/core/http";
 import { createQueryClient } from "@/core/query";
-import { answerRequests, fetchMock, leaveRequestsUnanswered, replyWith } from "@/test/fakeServer";
+import { answerRequests, requestMock, leaveRequestsUnanswered, replyWith } from "@/test/fakeServer";
 import { renderAsViewer, renderWhileChecking, TEST_VIEWER } from "@/test/renderWithSession";
 
 function SessionProbe() {
@@ -33,7 +33,7 @@ describe("useSession", () => {
     renderWhileChecking(<SessionProbe />);
 
     expect(await screen.findByText("signedIn: Chandan Kumar")).toBeInTheDocument();
-    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "GET", credentials: "include" });
+    expect(requestMock.mock.calls[0]?.[0]).toMatchObject({ method: "get", withCredentials: true });
   });
 
   it("treats nobody signed in as a guest", async () => {
@@ -55,14 +55,14 @@ describe("useSession", () => {
     renderAsViewer(<SessionProbe />);
 
     expect(screen.getByText("signedIn: Chandan Kumar")).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(requestMock).not.toHaveBeenCalled();
   });
 
   it("lets no answer still on its way undo a sign-out", async () => {
     let finishOldAnswer: (reply: ReturnType<typeof replyWith>) => void = () => undefined;
     answerRequests({});
     const queryClient = renderAsViewer(<SessionProbe />);
-    fetchMock.mockImplementation(() => new Promise((resolve) => (finishOldAnswer = resolve)));
+    requestMock.mockImplementation(() => new Promise((resolve) => (finishOldAnswer = resolve)));
 
     void queryClient.refetchQueries();
     forgetViewer(queryClient);
