@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import type { Viewer } from "@/core/auth";
 
-export type SignInScreenProps = Readonly<{ problemCode?: string }>;
+export type SignInScreenProps = Readonly<{ problemCode?: string; nextPath?: string }>;
 
 export type SignInFormProps = SignInScreenProps;
+
+export type GoogleSignInProps = Readonly<{ nextPath: string | undefined }>;
 
 export type SignInStepProps = Readonly<{
   problem: string | undefined;

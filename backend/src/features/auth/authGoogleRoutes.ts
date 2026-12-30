@@ -41,9 +41,10 @@ function _siteOf(destination: SignInDestination): string {
   return destination === "admin" ? env.ADMIN_ORIGIN : env.WEB_ORIGIN;
 }
 
-function _sendBackWithProblem(reply: FastifyReply, site: string, error: unknown) {
+function _sendBackWithProblem(reply: FastifyReply, site: string, next: string | undefined, error: unknown) {
   const signInPage = new URL(_SIGN_IN_PAGE, site);
   signInPage.searchParams.set("problem", describeError(error).code);
+  if (next !== undefined) signInPage.searchParams.set("next", next);
   return reply.redirect(signInPage.toString());
 }
 
@@ -53,7 +54,7 @@ export const authGoogleRoutes: FastifyPluginAsyncZod = async function authGoogle
     { config: _GUARDED_AGAINST_GUESSING, schema: { querystring: GOOGLE_START_QUERY_SCHEMA } },
     async function sendToGoogle(request, reply) {
       const { consentUrl, state, codeVerifier } = authService.startGoogleSignIn();
-      const ticket: GoogleSignInTicket = { state, codeVerifier, destination: request.query.destination };
+      const ticket: GoogleSignInTicket = { state, codeVerifier, ...request.query };
       reply.setCookie(_TICKET_COOKIE, JSON.stringify(ticket), {
         ..._TICKET_COOKIE_RULES,
         maxAge: _TICKET_WORKS_FOR_SECONDS,
@@ -68,19 +69,20 @@ export const authGoogleRoutes: FastifyPluginAsyncZod = async function authGoogle
     async function returnFromGoogle(request, reply) {
       const ticket = _readTicket(request);
       const site = _siteOf(ticket?.destination ?? "web");
+      const next = ticket?.next;
       const { code, state } = request.query;
       reply.clearCookie(_TICKET_COOKIE, _TICKET_COOKIE_RULES);
 
       const isOurOwnRequest = ticket !== null && state !== undefined && isSameSecret(state, ticket.state);
-      if (!isOurOwnRequest || code === undefined) return _sendBackWithProblem(reply, site, googleSignInFailed());
+      if (!isOurOwnRequest || code === undefined) return _sendBackWithProblem(reply, site, next, googleSignInFailed());
 
       try {
         const { sessionToken } = await authService.finishGoogleSignIn(code, ticket.codeVerifier);
         setSessionCookie(reply, sessionToken);
-        return await reply.redirect(site);
+        return await reply.redirect(next === undefined ? site : new URL(next, site).toString());
       } catch (error) {
         request.log.warn(error, "Google sign-in did not complete.");
-        return _sendBackWithProblem(reply, site, error);
+        return _sendBackWithProblem(reply, site, next, error);
       }
     },
   );

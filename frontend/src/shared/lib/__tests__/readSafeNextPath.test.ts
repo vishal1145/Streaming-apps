@@ -11,6 +11,7 @@ describe("readSafeNextPath", () => {
     expect(readSafeNextPath("https://evil.example/steal")).toBe("/");
     expect(readSafeNextPath("//evil.example")).toBe("/");
     expect(readSafeNextPath("/\\evil.example")).toBe("/");
+    expect(readSafeNextPath("/\t/evil.example")).toBe("/");
     expect(readSafeNextPath("javascript:alert(1)")).toBe("/");
     expect(readSafeNextPath("my-list")).toBe("/");
   });

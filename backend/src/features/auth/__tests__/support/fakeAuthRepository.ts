@@ -13,6 +13,10 @@ export const replaceSignInCode: typeof authRepository.replaceSignInCode = async 
   codes.push({ ...code, id: `code-${codes.length + 1}-${code.email}`, createdAt: new Date(), usedAt: null });
 };
 
+export const deleteSignInCodes: typeof authRepository.deleteSignInCodes = async (email) => {
+  codes = codes.filter((stored) => stored.email !== email);
+};
+
 export const findOpenSignInCode: typeof authRepository.findOpenSignInCode = async (email) =>
   codes.find((code) => code.email === email && code.usedAt === null && code.expiresAt > new Date()) ?? null;
 
@@ -39,7 +43,9 @@ export const findOrCreateUser: typeof authRepository.findOrCreateUser = async (u
 export const findOrCreateGoogleUser: typeof authRepository.findOrCreateGoogleUser = async (newUser) => {
   const { googleUserId, ...user } = newUser;
   const known = users.get(googleLinks.get(googleUserId) ?? user.email);
-  const saved: AuthUser = known ?? { ...user, id: `user-${users.size + 1}`, isBlocked: false };
+  const saved: AuthUser = known
+    ? { ...known, role: user.role === "SUPER_ADMIN" ? user.role : known.role }
+    : { ...user, id: `user-${users.size + 1}`, isBlocked: false };
   users.set(saved.email, saved);
   googleLinks.set(googleUserId, saved.email);
   return saved;

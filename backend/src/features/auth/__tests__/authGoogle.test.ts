@@ -12,11 +12,11 @@ vi.mock("../authRepository", () => import("./support/fakeAuthRepository"));
 let server: ApiServer;
 let google: ReturnType<typeof answerAsGoogle>;
 
-async function startAtGoogle(destination?: string) {
+async function startAtGoogle(destination?: string, next?: string) {
   const reply = await server.inject({
     method: "GET",
     url: "/auth/google/start",
-    query: destination ? { destination } : {},
+    query: { ...(destination && { destination }), ...(next && { next }) },
   });
   const ticket = reply.cookies.find((cookie) => cookie.name === "kissa_google");
   const consent = new URL(reply.headers.location as string).searchParams;
@@ -90,6 +90,29 @@ describe("signing in with Google", () => {
 
     expect(reply.headers.location).toBe(env.ADMIN_ORIGIN);
   });
+
+  it("takes the visitor back to the page they came from", async () => {
+    const { state, cookies } = await startAtGoogle("web", "/watch/the-last-lighthouse");
+    const reply = await returnFromGoogle(state, cookies);
+
+    expect(reply.headers.location).toBe(`${env.WEB_ORIGIN}/watch/the-last-lighthouse`);
+  });
+
+  it("remembers that page when sign-in fails", async () => {
+    const { cookies } = await startAtGoogle("web", "/my-list");
+    const reply = await returnFromGoogle("forged-state", cookies);
+
+    expect(reply.headers.location).toBe(`${env.WEB_ORIGIN}/sign-in?problem=AUTH_GOOGLE_FAILED&next=%2Fmy-list`);
+  });
+
+  it.each(["https://evil.example", "//evil.example", "/\\evil.example", "/\t/evil.example"])(
+    "refuses to send the visitor to another site: %j",
+    async (next) => {
+      const reply = await server.inject({ method: "GET", url: "/auth/google/start", query: { next } });
+
+      expect(reply.statusCode).toBe(400);
+    },
+  );
 
   it("refuses a return that this browser never started", async () => {
     const { state, cookies } = await startAtGoogle();

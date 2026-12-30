@@ -19,6 +19,10 @@ export async function replaceSignInCode(code: NewSignInCode): Promise<void> {
   ]);
 }
 
+export async function deleteSignInCodes(email: string): Promise<void> {
+  await database.signInCode.deleteMany({ where: { email } });
+}
+
 export async function findOpenSignInCode(email: string): Promise<OpenSignInCode | null> {
   return database.signInCode.findFirst({
     where: { email, usedAt: null, expiresAt: { gt: new Date() } },
@@ -60,7 +64,11 @@ export async function findOrCreateGoogleUser(user: NewGoogleUser): Promise<AuthU
       where: { provider_providerUserId: googleAccount },
       select: { user: { select: _USER_FIELDS } },
     });
-    if (linked !== null) return linked.user;
+    if (linked !== null) {
+      const becomesOwner = role === "SUPER_ADMIN" && linked.user.role !== role;
+      if (!becomesOwner) return linked.user;
+      return transaction.user.update({ where: { id: linked.user.id }, data: { role }, select: _USER_FIELDS });
+    }
 
     return transaction.user.upsert({
       where: { email },

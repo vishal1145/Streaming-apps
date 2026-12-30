@@ -15,13 +15,13 @@ import type { Role } from "@/shared/types";
 import { accountBlocked, googleEmailNotVerified, signInCodeNotValid } from "./authErrors";
 import { googleConsentUrl, readGoogleProfile } from "./authGoogle";
 import * as authRepository from "./authRepository";
+import { signInMail } from "./signInMail";
 import type { AuthUser, GoogleSignInStart, SignedIn } from "./types/auth";
 
 const _CODE_WORKS_FOR_SECONDS = 600;
 const _CODE_WORKS_FOR_MINUTES = _CODE_WORKS_FOR_SECONDS / 60;
 const _ATTEMPTS_PER_CODE = 5;
 const _SECONDS_BETWEEN_CODES = 60;
-const _MAIL_SUBJECT = "Your Kissa sign-in code";
 
 function _normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -29,10 +29,6 @@ function _normalizeEmail(email: string): string {
 
 function _nameFromEmail(email: string): string {
   return email.split("@")[0] ?? email;
-}
-
-function _mailText(code: string): string {
-  return `Your Kissa sign-in code is ${code}. It works for ${_CODE_WORKS_FOR_MINUTES} minutes. If you did not ask for it, you can ignore this mail.`;
 }
 
 function _secretOf(email: string, code: string): string {
@@ -71,7 +67,12 @@ export async function requestSignInCode(typedEmail: string): Promise<void> {
     attemptsLeft: _ATTEMPTS_PER_CODE,
     expiresAt: secondsFromNow(_CODE_WORKS_FOR_SECONDS),
   });
-  await sendMail({ to: email, subject: _MAIL_SUBJECT, text: _mailText(code) });
+  try {
+    await sendMail(signInMail(email, code, _CODE_WORKS_FOR_MINUTES));
+  } catch (error) {
+    await authRepository.deleteSignInCodes(email);
+    throw error;
+  }
 }
 
 export async function verifySignInCode(typedEmail: string, code: string): Promise<SignedIn> {

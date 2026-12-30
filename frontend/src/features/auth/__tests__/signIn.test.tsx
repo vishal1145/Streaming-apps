@@ -20,10 +20,10 @@ function answerSignIn(replyByPath: Parameters<typeof answerRequests>[0] = {}) {
   });
 }
 
-function renderSignIn(problemCode?: string) {
+function renderSignIn(problemCode?: string, nextPath?: string) {
   renderAsGuest(
     <RequireGuest leaveTo="/my-list">
-      <SignInScreen problemCode={problemCode} />
+      <SignInScreen problemCode={problemCode} nextPath={nextPath} />
     </RequireGuest>,
   );
 }
@@ -126,6 +126,14 @@ describe("signing in with Google", () => {
 
     const link = await screen.findByRole("link", { name: "Continue with Google" });
     expect(link).toHaveAttribute("href", "http://localhost:4000/auth/google/start");
+  });
+
+  it("carries the page the viewer was going to", async () => {
+    answerSignIn({ "/auth/options": replyWithData({ googleSignIn: true, emailSignIn: true }) });
+    renderSignIn(undefined, "/watch/the-last-lighthouse");
+
+    const link = await screen.findByRole("link", { name: "Continue with Google" });
+    expect(link).toHaveAttribute("href", "http://localhost:4000/auth/google/start?next=%2Fwatch%2Fthe-last-lighthouse");
   });
 
   it("is hidden when the server says it is not set up", async () => {

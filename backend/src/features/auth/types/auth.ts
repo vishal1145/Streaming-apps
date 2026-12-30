@@ -39,4 +39,9 @@ export type GoogleSignInStart = Readonly<{ consentUrl: string; state: string; co
 
 export type SignInDestination = "web" | "admin";
 
-export type GoogleSignInTicket = Readonly<{ state: string; codeVerifier: string; destination: SignInDestination }>;
+export type GoogleSignInTicket = Readonly<{
+  state: string;
+  codeVerifier: string;
+  destination: SignInDestination;
+  next?: string | undefined;
+}>;
