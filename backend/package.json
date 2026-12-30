@@ -45,7 +45,6 @@
     "fastify": "^5.12.10",
     "fastify-type-provider-zod": "^7.0.0",
     "ioredis": "^6.2.0",
-    "kissa-originals": "file:..",
     "nodemailer": "^11.4.0",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
