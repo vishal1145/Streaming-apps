@@ -7,7 +7,9 @@ import { closePlayer, startFilm } from "../engine/playerControls";
 import { canWatch, videoAfter } from "../lib/playback";
 import { usePlayer } from "../store/usePlayer";
 import { useTitleGate } from "../store/useTitleGate";
+import { useArrowSeek } from "./useArrowSeek";
 import { usePlaybackBeats } from "./usePlaybackBeats";
+import { usePlayerKeys } from "./usePlayerKeys";
 import { useStepFilm } from "./useStepFilm";
 
 export function usePlaybackFlow(): void {
@@ -17,6 +19,8 @@ export function usePlaybackFlow(): void {
   const video = usePlayer((player) => player.video);
   const hasEnded = usePlayer((player) => player.hasEnded);
   usePlaybackBeats();
+  useArrowSeek();
+  usePlayerKeys();
 
   const goOn = useEffectEvent(function goOn() {
     const { film } = usePlayer.getState();

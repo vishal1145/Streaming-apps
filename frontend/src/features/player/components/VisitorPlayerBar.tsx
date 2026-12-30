@@ -21,7 +21,7 @@ export function VisitorPlayerBar() {
   return (
     <footer
       aria-label="Player"
-      className="dimmable-bar relative z-30 grid min-h-14 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 px-2 max-sm:rounded-xl max-sm:bg-panel sm:min-h-17 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-4.5"
+      className="dimmable-bar relative z-45 grid min-h-14 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 px-2 max-sm:rounded-xl max-sm:bg-panel sm:min-h-17 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-4.5"
     >
       <div className="flex items-center gap-3">
         <span className="w-8 shrink-0 sm:w-10">

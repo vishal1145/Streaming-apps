@@ -2,7 +2,7 @@ import { Wordmark } from "@/shared/components/ui/Wordmark";
 import type { SignInScreenProps } from "../types/props";
 import { SignInForm } from "./SignInForm";
 
-export function SignInScreen({ problemCode }: SignInScreenProps) {
+export function SignInScreen({ problemCode, nextPath }: SignInScreenProps) {
   return (
     <main className="grid min-h-dvh place-items-center p-6">
       <div className="flex w-full max-w-md flex-col gap-8">
@@ -13,7 +13,7 @@ export function SignInScreen({ problemCode }: SignInScreenProps) {
             Free, with no card. We mail you a code each time, so there is no password to remember.
           </p>
         </div>
-        <SignInForm problemCode={problemCode} />
+        <SignInForm problemCode={problemCode} nextPath={nextPath} />
       </div>
     </main>
   );

@@ -51,6 +51,14 @@ describe.skipIf(TEST_DATABASE_URL === undefined)("sign-in against a real databas
     expect(links).toBe(1);
   });
 
+  it("makes a linked viewer the owner once their email is set as the owner", async () => {
+    env.SUPER_ADMIN_EMAIL = EMAIL;
+    const { user } = await authService.finishGoogleSignIn("code", "verifier");
+    env.SUPER_ADMIN_EMAIL = undefined;
+
+    expect(user.role).toBe("SUPER_ADMIN");
+  });
+
   it("removes what has expired and keeps what has not", async () => {
     const { sessionToken } = await authService.finishGoogleSignIn("code", "verifier");
     await database.session.updateMany({ where: { user: { email: EMAIL } }, data: { expiresAt: new Date(0) } });

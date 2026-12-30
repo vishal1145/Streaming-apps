@@ -19,6 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "sample:films": "tsx --env-file=.env scripts/addSampleFilms.ts",
+    "preview:files": "tsx --env-file=.env scripts/addPreviewFiles.ts",
     "contract": "tsx scripts/writeContract.ts",
     "postinstall": "prisma generate --config prisma7.config.ts",
     "prisma:validate": "prisma validate --config prisma7.config.ts",

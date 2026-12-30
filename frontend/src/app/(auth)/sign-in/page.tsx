@@ -8,10 +8,11 @@ function _firstValue(value: string | string[] | undefined): string | undefined {
 
 export default async function SignInPage({ searchParams }: SignInPageProps) {
   const { problem, next } = await searchParams;
+  const nextPath = readSafeNextPath(_firstValue(next));
 
   return (
-    <RequireGuest leaveTo={readSafeNextPath(_firstValue(next))}>
-      <SignInScreen problemCode={_firstValue(problem)} />
+    <RequireGuest leaveTo={nextPath}>
+      <SignInScreen problemCode={_firstValue(problem)} nextPath={nextPath} />
     </RequireGuest>
   );
 }

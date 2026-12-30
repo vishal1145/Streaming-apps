@@ -18,7 +18,7 @@ export function UploadsPage() {
     <PageColumns>
       <PageHeader
         title="Uploads"
-        description="A file uploads, gets checked, then converts one quality at a time. 480p finishes first, so a title can go live early."
+        description="A file uploads, gets checked, then converts one quality at a time. A video can go live when 720p is done."
       />
       <DropZone onFiles={setChosenFiles} />
       <QueryStateView query={uploadsQuery}>

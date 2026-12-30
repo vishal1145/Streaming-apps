@@ -1,10 +1,11 @@
 import type { ReactNode, Ref } from "react";
 import type { Film, FilmProps } from "@/features/catalog";
-import type { ScreenPlace } from "./player";
+import type { Scene, ScreenPlace, SeekFrames } from "./player";
 
-export type VideoScreenProps = FilmProps &
+export type VideoPictureProps = FilmProps & Readonly<{ place: ScreenPlace }>;
+
+export type VideoScreenProps = VideoPictureProps &
   Readonly<{
-    place: ScreenPlace;
     tapLabel: string;
     onTap: () => void;
     corner?: ReactNode;
@@ -20,4 +21,6 @@ export type NowWatchingPanelProps = Readonly<{ isOnWatchPage: boolean; onHide: (
 
 export type PlayerBarProps = Readonly<{ isPanelOpen: boolean; onTogglePanel: () => void }>;
 
-export type TimePeek = Readonly<{ percent: number; seconds: number }>;
+export type SeekFrameProps = Readonly<{ seekFrames: SeekFrames; seconds: number; className?: string }>;
+
+export type SeekPeekProps = FilmProps & Readonly<{ seconds: number; share: number; scenes: readonly Scene[] }>;

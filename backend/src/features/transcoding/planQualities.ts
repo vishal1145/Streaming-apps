@@ -1,6 +1,7 @@
 import type { EncodingPlan, QualityHeight, SourceVideo } from "./types/conversion";
 
 const _WIDE_SCREEN = 16 / 9;
+const _GOOD_ENOUGH_TO_GO_LIVE = 720;
 const _KEEP_ORIGINAL_SIZE = "scale=trunc(iw/2)*2:trunc(ih/2)*2";
 
 const _LIMITS_BY_QUALITY: Readonly<Record<QualityHeight, Pick<EncodingPlan, "step" | "peakKbps" | "audioKbps">>> = {
@@ -38,4 +39,10 @@ export function planQualities(source: SourceVideo, wantedQualities: readonly Qua
     scaleFilter: _scaleFilter(source, quality),
     ..._LIMITS_BY_QUALITY[quality],
   }));
+}
+
+export function goLiveHeight(plans: readonly EncodingPlan[]): number {
+  const heights = plans.map((plan) => plan.heightPixels);
+  const goodEnough = heights.filter((height) => height <= _GOOD_ENOUGH_TO_GO_LIVE);
+  return goodEnough.length > 0 ? Math.max(...goodEnough) : Math.min(...heights);
 }

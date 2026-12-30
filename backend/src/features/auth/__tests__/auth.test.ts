@@ -4,7 +4,7 @@ import { env } from "@/core/config";
 import type { ApiServer } from "@/core/http";
 import { removeExpiredSignIns } from "../authService";
 import { blockUser, forgetEverything, readOpenCodeCount, readSessions } from "./support/fakeAuthRepository";
-import { lastCode, sentMail } from "./support/fakeMail";
+import { breakMailServer, lastCode, sentMail } from "./support/fakeMail";
 
 vi.mock("../authRepository", () => import("./support/fakeAuthRepository"));
 vi.mock("@/core/mail/sendMail", () => import("./support/fakeMail"));
@@ -59,6 +59,8 @@ describe("asking for a sign-in code", () => {
     expect(sentMail).toHaveLength(1);
     expect(sentMail[0]?.to).toBe(EMAIL);
     expect(lastCode()).toMatch(/^\d{6}$/u);
+    expect(sentMail[0]?.subject).toBe("Your Kissa Originals sign-in code");
+    expect(sentMail[0]?.html).toContain(lastCode());
   });
 
   it("refuses something that is not an email address", async () => {
@@ -76,6 +78,21 @@ describe("asking for a sign-in code", () => {
     advanceClock(61);
     await askForCode();
     expect(sentMail).toHaveLength(2);
+  });
+});
+
+describe("when the mail server refuses the mail", () => {
+  afterEach(() => breakMailServer(false));
+
+  it("says so, and mails a new code on the very next try", async () => {
+    breakMailServer(true);
+    const refused = await askForCode();
+    breakMailServer(false);
+    const retried = await askForCode();
+
+    expect(refused.statusCode).toBe(500);
+    expect(retried.statusCode).toBe(204);
+    expect(sentMail).toHaveLength(1);
   });
 });
 

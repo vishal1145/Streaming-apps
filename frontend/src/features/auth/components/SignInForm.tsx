@@ -8,7 +8,7 @@ import { CodeStep } from "./CodeStep";
 import { EmailStep } from "./EmailStep";
 import { GoogleSignIn } from "./GoogleSignIn";
 
-export function SignInForm({ problemCode }: SignInFormProps) {
+export function SignInForm({ problemCode, nextPath }: SignInFormProps) {
   const signIn = useSignIn();
   const { data: options } = useSignInOptions();
   const googleProblem = readSignInProblem(problemCode);
@@ -32,7 +32,7 @@ export function SignInForm({ problemCode }: SignInFormProps) {
           {googleProblem}
         </p>
       ) : null}
-      <GoogleSignIn />
+      <GoogleSignIn nextPath={nextPath} />
       {options?.emailSignIn === false ? null : (
         <EmailStep
           defaultEmail={signIn.email}

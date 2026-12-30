@@ -1,0 +1,14 @@
+model SeekFrames {
+  videoId        String @id @map("video_id") @db.Uuid
+  folderPath     String @map("folder_path")
+  secondsBetween Int    @map("seconds_between")
+  frameCount     Int    @map("frame_count")
+  frameWidth     Int    @map("frame_width")
+  frameHeight    Int    @map("frame_height")
+  framesPerRow   Int    @map("frames_per_row")
+  framesPerSheet Int    @map("frames_per_sheet")
+
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@map("seek_frames")
+}

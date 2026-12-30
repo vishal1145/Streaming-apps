@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { videoElement } from "../engine/videoElement";
 import { activePlace } from "../lib/playback";
 import { usePlayer } from "../store/usePlayer";
@@ -22,7 +22,7 @@ export function useVideoSlot(place: ScreenPlace) {
   const slotRef = useRef<HTMLDivElement>(null);
   const isActive = usePlayer((player) => activePlace(player) === place);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isActive || slotRef.current === null) return undefined;
     slotRef.current.append(videoElement());
     return function keepVideoAlive() {

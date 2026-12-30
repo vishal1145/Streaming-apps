@@ -17,7 +17,15 @@ const VIDEO_ID = "0197a0c0-0000-7000-8000-000000000001";
 const OTHER_VIDEO_ID = "0197a0c0-0000-7000-8000-000000000002";
 const SESSION_ID = "0197a0c0-0000-7000-8000-000000000003";
 const VIEWER = { userId: "viewer", role: "VIEWER" as const };
-const FILM = { id: VIDEO_ID, durationSeconds: 100, needsAccount: true, isTitleLive: true, isReady: true, scenes: [] };
+const FILM = {
+  id: VIDEO_ID,
+  durationSeconds: 100,
+  needsAccount: true,
+  isTitleLive: true,
+  isReady: true,
+  scenes: [],
+  seekFrames: null,
+};
 
 let server: ApiServer;
 
@@ -70,6 +78,23 @@ describe("starting a video", () => {
     caller = VIEWER;
 
     expect((await start()).json().data).toMatchObject({ resumeAtSeconds: 42, watchSessionId: SESSION_ID });
+  });
+
+  it("sends signed addresses of the seek frames, and none when there are no frames", async () => {
+    caller = VIEWER;
+    expect((await start()).json().data.seekFrames).toBeNull();
+
+    const frames = { secondsBetween: 2, frameWidth: 240, frameHeight: 126, framesPerRow: 10, framesPerSheet: 100 };
+    const seekFrames = { ...frames, frameCount: 124, folderPath: "upload/frames" };
+    vi.mocked(playbackRepository.findVideo).mockResolvedValue({ ...FILM, seekFrames });
+    const { data } = (await start()).json();
+    const mediaAddress = data.playlistUrl.replace("/main.m3u8", "");
+
+    expect(data.seekFrames).toEqual({
+      ...frames,
+      frameCount: 124,
+      sheetUrls: [1, 2].map((sheet) => `${mediaAddress}/files/upload/frames/sheet-${sheet}.jpg`),
+    });
   });
 
   it("hides a title that is not live from everyone but admins", async () => {

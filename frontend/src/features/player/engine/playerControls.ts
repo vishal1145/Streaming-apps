@@ -3,16 +3,24 @@ import type { Film, FilmVideo } from "@/features/catalog";
 import { requestPlayback } from "../api/playbackApi";
 import { AUTOMATIC_LEVEL, NOTHING_LOADED, usePlayer } from "../store/usePlayer";
 import type { OpenStream, Playback } from "../types/player";
+import { leaveBigScreen } from "./bigScreen";
 import { openStream } from "./openStream";
+import { forgetSheets, holdFrame, loadSheets } from "./seekPreview";
 import { changeVolume, showSubtitles, videoElement } from "./videoElement";
 
 const _STREAM_STOPPED = "The video stopped loading. Check your connection and try again.";
 const _NEAR_THE_END_SECONDS = 1;
+const _MORE_PRESSES_WITHIN_MS = 600;
+const _LOUDEST = 100;
 
 let _stream: OpenStream | null = null;
 let _latestStart = 0;
+let _jumpTimer: ReturnType<typeof setTimeout> | undefined;
+let _volumeBeforeMuting = _LOUDEST;
 
 function _closeStream(): void {
+  clearTimeout(_jumpTimer);
+  forgetSheets();
   _stream?.close();
   _stream = null;
 }
@@ -40,6 +48,10 @@ async function _openPlayback(playback: Playback, startAtSeconds: number, startNu
   _stream = stream;
   const { chosenLevel, hasSubtitles } = usePlayer.getState();
   element.addEventListener("loadedmetadata", () => showSubtitles(hasSubtitles), { once: true });
+  const { seekFrames } = playback;
+  if (seekFrames !== null) {
+    element.addEventListener("loadeddata", () => void loadSheets(seekFrames, startAtSeconds), { once: true });
+  }
   if (chosenLevel !== AUTOMATIC_LEVEL) stream.chooseLevel(chosenLevel);
   await _playWhenAllowed();
 }
@@ -60,7 +72,8 @@ export async function startFilm(film: Film, video: FilmVideo, startAtSeconds?: n
     const playback = await requestPlayback(video.id);
     if (startNumber !== _latestStart) return;
     const seconds = startAtSeconds ?? playback.resumeAtSeconds;
-    usePlayer.setState({ watchSessionId: playback.watchSessionId, scenes: playback.scenes, seconds });
+    const { watchSessionId, scenes, seekFrames } = playback;
+    usePlayer.setState({ watchSessionId, scenes, seekFrames, seconds });
     await _openPlayback(playback, seconds, startNumber);
   } catch (error) {
     if (startNumber !== _latestStart) return;
@@ -81,15 +94,39 @@ export function togglePlaying(): void {
   else void _playWhenAllowed();
 }
 
-export function jumpTo(seconds: number): void {
+function _reachable(seconds: number): number {
   const { durationSeconds } = usePlayer.getState();
-  const reachable = Math.max(0, Math.min(durationSeconds - _NEAR_THE_END_SECONDS, seconds));
+  return Math.max(0, Math.min(durationSeconds - _NEAR_THE_END_SECONDS, seconds));
+}
+
+export function aimAt(seconds: number): void {
+  clearTimeout(_jumpTimer);
+  usePlayer.setState({ aimSeconds: _reachable(seconds) });
+}
+
+export function stopAiming(): void {
+  clearTimeout(_jumpTimer);
+  usePlayer.setState({ aimSeconds: null });
+}
+
+export function jumpTo(seconds: number): void {
+  const reachable = _reachable(seconds);
+  stopAiming();
   usePlayer.setState({ seconds: reachable });
-  if (_stream !== null) videoElement().currentTime = reachable;
+  if (_stream === null) return;
+  const element = videoElement();
+  holdFrame(element, reachable);
+  element.currentTime = reachable;
+}
+
+export function jumpSoon(seconds: number): void {
+  aimAt(seconds);
+  _jumpTimer = setTimeout(() => jumpTo(seconds), _MORE_PRESSES_WITHIN_MS);
 }
 
 export function jumpBy(seconds: number): void {
-  jumpTo(usePlayer.getState().seconds + seconds);
+  const { aimSeconds, seconds: now } = usePlayer.getState();
+  jumpSoon((aimSeconds ?? now) + seconds);
 }
 
 export function playFrom(seconds: number): void {
@@ -101,7 +138,8 @@ export function playFrom(seconds: number): void {
 export function closePlayer(): void {
   _latestStart += 1;
   _closeStream();
-  usePlayer.setState({ ...NOTHING_LOADED, isBigScreen: false, isLightsOff: false });
+  leaveBigScreen();
+  usePlayer.setState({ ...NOTHING_LOADED, isLightsOff: false });
 }
 
 export function hideMiniScreen(): void {
@@ -123,4 +161,14 @@ export function chooseQuality(level: number): void {
 export function setVolume(volume: number): void {
   usePlayer.setState({ volume });
   changeVolume(volume);
+}
+
+export function changeVolumeBy(step: number): void {
+  setVolume(Math.max(0, Math.min(_LOUDEST, usePlayer.getState().volume + step)));
+}
+
+export function toggleMuted(): void {
+  const { volume } = usePlayer.getState();
+  if (volume > 0) _volumeBeforeMuting = volume;
+  setVolume(volume > 0 ? 0 : _volumeBeforeMuting);
 }

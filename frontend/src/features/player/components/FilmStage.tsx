@@ -22,6 +22,8 @@ export function FilmStage({ film, films }: FilmAndQueueProps) {
   const isAllowed = firstVideo !== undefined && canWatch(firstVideo, status);
   const isPlayingTrailer = usePlayer((player) => player.film?.id === film.id && player.video?.kind === "TRAILER");
 
+  const isBigScreen = usePlayer((player) => player.isBigScreen);
+
   const startOnArrival = useEffectEvent(function startOnArrival() {
     const player = usePlayer.getState();
     if (player.film?.id !== film.id || !player.hasStarted) startFromLastPlace(film);
@@ -42,7 +44,7 @@ export function FilmStage({ film, films }: FilmAndQueueProps) {
   return (
     <>
       <StageScreen film={film} />
-      <PhoneControls film={film} />
+      {isBigScreen ? null : <PhoneControls film={film} />}
       <div className="dimmable">
         <FilmDetails film={film} />
         {isAllowed ? <EpisodeList film={film} /> : null}

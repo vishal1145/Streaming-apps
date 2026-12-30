@@ -15,6 +15,16 @@ export type StreamQuality = Readonly<{
 
 export type StreamSubtitle = Readonly<{ id: string; language: string; label: string }>;
 
+export type StoredSeekFrames = Readonly<{
+  folderPath: string;
+  secondsBetween: number;
+  frameCount: number;
+  frameWidth: number;
+  frameHeight: number;
+  framesPerRow: number;
+  framesPerSheet: number;
+}>;
+
 export type PlayableVideo = Readonly<{
   id: string;
   durationSeconds: number;
@@ -22,6 +32,7 @@ export type PlayableVideo = Readonly<{
   isTitleLive: boolean;
   isReady: boolean;
   scenes: readonly { name: string; startsAtSeconds: number }[];
+  seekFrames: StoredSeekFrames | null;
 }>;
 
 export type Viewer = Readonly<{ session: SessionIdentity | null; country: string | null; device: WatchDevice }>;

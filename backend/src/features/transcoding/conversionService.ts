@@ -7,13 +7,15 @@ import type { JobHandler } from "@/core/queue";
 import * as conversionRepository from "./conversionRepository";
 import { encodeQuality, PLAYLIST_NAME } from "./encodeQuality";
 import { inspectVideo } from "./inspectVideo";
-import { planQualities } from "./planQualities";
+import { goLiveHeight, planQualities } from "./planQualities";
+import { tryHoverClip, trySeekFrames } from "./previewFilesService";
 import { WORKER_NAME } from "./workerReports";
 import type {
   ConversionStep,
   ConversionJobData,
   ConversionTicket,
   EncodingPlan,
+  FinishedQuality,
   SourceVideo,
 } from "./types/conversion";
 
@@ -28,7 +30,15 @@ function _progressNoter(jobId: string, step: ConversionStep) {
   };
 }
 
-async function _makeQuality(ticket: ConversionTicket, source: SourceVideo, plan: EncodingPlan): Promise<void> {
+function _playlistPathOf(uploadId: string, qualityName: string): string {
+  return `${uploadId}/${qualityName}/${PLAYLIST_NAME}`;
+}
+
+async function _makeQuality(
+  ticket: ConversionTicket,
+  source: SourceVideo,
+  plan: EncodingPlan,
+): Promise<FinishedQuality> {
   const encoded = await encodeQuality({
     source,
     plan,
@@ -36,13 +46,40 @@ async function _makeQuality(ticket: ConversionTicket, source: SourceVideo, plan:
     outputFolder: join(videoFolder(ticket.videoId), ticket.uploadId, plan.name),
     onProgress: _progressNoter(ticket.jobId, plan.step),
   });
-  await conversionRepository.publishQuality({
-    videoId: ticket.videoId,
+  return {
     qualityPixels: plan.heightPixels,
-    playlistPath: `${ticket.uploadId}/${plan.name}/${PLAYLIST_NAME}`,
+    playlistPath: _playlistPathOf(ticket.uploadId, plan.name),
     framesPerSecond: source.framesPerSecond,
     encoded,
-  });
+  };
+}
+
+async function _makeQualities(
+  ticket: ConversionTicket,
+  source: SourceVideo,
+  plans: readonly EncodingPlan[],
+): Promise<void> {
+  const { videoId, uploadId, finishedQualities } = ticket;
+  const { durationSeconds } = source;
+  const goesLiveAt = goLiveHeight(plans);
+  let isLive = finishedQualities.length > 0;
+  let unpublished: FinishedQuality[] = [];
+
+  for (const plan of plans.filter(({ heightPixels }) => !finishedQualities.includes(heightPixels))) {
+    const quality = await _makeQuality(ticket, source, plan);
+    unpublished.push(quality);
+    if (!isLive && plan.heightPixels < goesLiveAt) continue;
+    const { playlistPath } = quality;
+    await conversionRepository.publishVideo({
+      videoId,
+      uploadId,
+      durationSeconds,
+      qualities: unpublished,
+      seekFrames: isLive ? null : await trySeekFrames({ videoId, playlistPath, durationSeconds }),
+    });
+    unpublished = [];
+    isLive = true;
+  }
 }
 
 async function _removeOlderFiles({ videoId, uploadId, sourcePath }: ConversionTicket): Promise<void> {
@@ -61,9 +98,12 @@ async function _convert(ticket: ConversionTicket): Promise<void> {
   await conversionRepository.saveDuration(ticket.videoId, source.durationSeconds);
 
   const plans = planQualities(source, await readWantedQualities());
-  for (const plan of plans) {
-    if (!ticket.finishedQualities.includes(plan.heightPixels)) await _makeQuality(ticket, source, plan);
-  }
+  await _makeQualities(ticket, source, plans);
+  await tryHoverClip({
+    videoId: ticket.videoId,
+    playlistPath: _playlistPathOf(ticket.uploadId, `${goLiveHeight(plans)}p`),
+    durationSeconds: source.durationSeconds,
+  });
   await conversionRepository.finishJob(ticket.jobId);
   await _removeOlderFiles(ticket);
 }

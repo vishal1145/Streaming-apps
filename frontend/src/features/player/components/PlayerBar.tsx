@@ -33,7 +33,7 @@ export function PlayerBar({ isPanelOpen, onTogglePanel }: PlayerBarProps) {
   return (
     <footer
       aria-label="Player"
-      className="dimmable-bar relative z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 px-2 py-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]"
+      className="dimmable-bar relative z-45 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 px-2 py-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]"
     >
       <ProgressLine
         percent={(seconds / Math.max(1, durationSeconds)) * _FULL_PERCENT}

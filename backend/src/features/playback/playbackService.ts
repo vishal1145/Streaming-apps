@@ -1,13 +1,13 @@
 import { env } from "@/core/config";
 import { accessDenied, notFound, signInRequired } from "@/core/error-handling";
 import type { SessionIdentity } from "@/core/http";
-import { isLinkSignatureValid, signLink } from "@/core/storage";
+import { isLinkSignatureValid, seekSheetName, signLink } from "@/core/storage";
 import { ROLE_RANK } from "@/shared/constants";
 import { secondsFromNow } from "@/shared/lib";
 import { buildMainPlaylist, buildSubtitlePlaylist } from "./buildPlaylist";
 import { streamLinkExpired, videoNotReady } from "./playbackErrors";
 import * as playbackRepository from "./playbackRepository";
-import type { PlayableVideo, Viewer } from "./types/playback";
+import type { PlayableVideo, StoredSeekFrames, Viewer } from "./types/playback";
 
 const _LINK_WORKS_FOR_SECONDS = 21_600;
 const _LONGEST_GAP_BETWEEN_BEATS_SECONDS = 20;
@@ -30,11 +30,21 @@ async function _findWatchableVideo(videoId: string, session: SessionIdentity | n
   return video;
 }
 
+function _describeSeekFrames({ folderPath, ...frames }: StoredSeekFrames, mediaAddress: string) {
+  const sheetCount = Math.ceil(frames.frameCount / frames.framesPerSheet);
+  const sheetUrls = Array.from(
+    { length: sheetCount },
+    (_, position) => `${mediaAddress}/files/${folderPath}/${seekSheetName(position + 1)}`,
+  );
+  return { ...frames, sheetUrls };
+}
+
 export async function startPlayback(videoId: string, { session, country, device }: Viewer) {
   const video = await _findWatchableVideo(videoId, session);
   const userId = session?.userId ?? null;
   const linkExpiresAt = secondsFromNow(_LINK_WORKS_FOR_SECONDS + video.durationSeconds);
   const signature = signLink(_signedAddress(videoId), linkExpiresAt);
+  const mediaAddress = `${env.API_PUBLIC_URL}/media/${signature}/${videoId}`;
 
   const [watchSessionId, resumeAtSeconds] = await Promise.all([
     playbackRepository.openWatchSession({ videoId, userId, country, device }),
@@ -43,8 +53,9 @@ export async function startPlayback(videoId: string, { session, country, device 
   return {
     watchSessionId,
     resumeAtSeconds,
-    playlistUrl: `${env.API_PUBLIC_URL}/media/${signature}/${videoId}/main.m3u8`,
+    playlistUrl: `${mediaAddress}/main.m3u8`,
     scenes: [...video.scenes],
+    seekFrames: video.seekFrames && _describeSeekFrames(video.seekFrames, mediaAddress),
   };
 }
 
