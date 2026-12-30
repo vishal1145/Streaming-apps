@@ -1,4 +1,5 @@
 import type { CONVERSION_STEPS, QUALITY_HEIGHTS } from "@/shared/constants";
+import type { SeekFrames } from "./previewFiles";
 
 export type QualityHeight = (typeof QUALITY_HEIGHTS)[number];
 
@@ -62,4 +63,5 @@ export type FinishedVideo = Readonly<{
   uploadId: string;
   durationSeconds: number;
   qualities: readonly FinishedQuality[];
+  seekFrames: SeekFrames | null;
 }>;

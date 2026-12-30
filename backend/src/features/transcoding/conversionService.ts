@@ -8,6 +8,7 @@ import * as conversionRepository from "./conversionRepository";
 import { encodeQuality, PLAYLIST_NAME } from "./encodeQuality";
 import { inspectVideo } from "./inspectVideo";
 import { goLiveHeight, planQualities } from "./planQualities";
+import { tryHoverClip, trySeekFrames } from "./previewFilesService";
 import { WORKER_NAME } from "./workerReports";
 import type {
   ConversionStep,
@@ -29,6 +30,10 @@ function _progressNoter(jobId: string, step: ConversionStep) {
   };
 }
 
+function _playlistPathOf(uploadId: string, qualityName: string): string {
+  return `${uploadId}/${qualityName}/${PLAYLIST_NAME}`;
+}
+
 async function _makeQuality(
   ticket: ConversionTicket,
   source: SourceVideo,
@@ -43,7 +48,7 @@ async function _makeQuality(
   });
   return {
     qualityPixels: plan.heightPixels,
-    playlistPath: `${ticket.uploadId}/${plan.name}/${PLAYLIST_NAME}`,
+    playlistPath: _playlistPathOf(ticket.uploadId, plan.name),
     framesPerSecond: source.framesPerSecond,
     encoded,
   };
@@ -55,20 +60,25 @@ async function _makeQualities(
   plans: readonly EncodingPlan[],
 ): Promise<void> {
   const { videoId, uploadId, finishedQualities } = ticket;
+  const { durationSeconds } = source;
   const goesLiveAt = goLiveHeight(plans);
-  const isLiveAlready = finishedQualities.length > 0;
+  let isLive = finishedQualities.length > 0;
   let unpublished: FinishedQuality[] = [];
 
   for (const plan of plans.filter(({ heightPixels }) => !finishedQualities.includes(heightPixels))) {
-    unpublished.push(await _makeQuality(ticket, source, plan));
-    if (!isLiveAlready && plan.heightPixels < goesLiveAt) continue;
+    const quality = await _makeQuality(ticket, source, plan);
+    unpublished.push(quality);
+    if (!isLive && plan.heightPixels < goesLiveAt) continue;
+    const { playlistPath } = quality;
     await conversionRepository.publishVideo({
       videoId,
       uploadId,
-      durationSeconds: source.durationSeconds,
+      durationSeconds,
       qualities: unpublished,
+      seekFrames: isLive ? null : await trySeekFrames({ videoId, playlistPath, durationSeconds }),
     });
     unpublished = [];
+    isLive = true;
   }
 }
 
@@ -87,7 +97,13 @@ async function _convert(ticket: ConversionTicket): Promise<void> {
   const source = await inspectVideo(resolveInside(uploadFolder(), ticket.sourcePath));
   await conversionRepository.saveDuration(ticket.videoId, source.durationSeconds);
 
-  await _makeQualities(ticket, source, planQualities(source, await readWantedQualities()));
+  const plans = planQualities(source, await readWantedQualities());
+  await _makeQualities(ticket, source, plans);
+  await tryHoverClip({
+    videoId: ticket.videoId,
+    playlistPath: _playlistPathOf(ticket.uploadId, `${goLiveHeight(plans)}p`),
+    durationSeconds: source.durationSeconds,
+  });
   await conversionRepository.finishJob(ticket.jobId);
   await _removeOlderFiles(ticket);
 }

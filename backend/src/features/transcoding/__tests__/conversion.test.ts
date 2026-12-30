@@ -9,15 +9,33 @@ import * as conversionRepository from "../conversionRepository";
 import { convertVideo } from "../conversionService";
 import { encodeQuality } from "../encodeQuality";
 import { inspectVideo } from "../inspectVideo";
+import { clipStart, makeHoverClip } from "../makeHoverClip";
+import { makeSeekFrames } from "../makeSeekFrames";
+import * as previewFilesRepository from "../previewFilesRepository";
 
 vi.mock("../conversionRepository");
 vi.mock("../encodeQuality", () => ({ encodeQuality: vi.fn(), PLAYLIST_NAME: "index.m3u8" }));
 vi.mock("../inspectVideo");
+vi.mock("../makeSeekFrames");
+vi.mock("../previewFilesRepository");
+vi.mock("../makeHoverClip", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../makeHoverClip")>()),
+  makeHoverClip: vi.fn(),
+}));
 vi.mock("@/features/settings", () => ({ readWantedQualities: vi.fn() }));
 
 const VIDEO_ID = "0197a0c0-0000-7000-8000-000000000001";
 const TICKET = { jobId: "job", videoId: VIDEO_ID, uploadId: "new-upload", sourcePath: "file", finishedQualities: [] };
 const FULL_HD = { widthPixels: 1920, heightPixels: 1080, durationSeconds: 20, framesPerSecond: 25, hasAudio: true };
+const SEEK_FRAMES = {
+  folderPath: "new-upload/frames",
+  secondsBetween: 2,
+  frameCount: 10,
+  frameWidth: 240,
+  frameHeight: 136,
+  framesPerRow: 10,
+  framesPerSheet: 100,
+};
 const ENCODED = {
   widthPixels: 1,
   heightPixels: 1,
@@ -50,6 +68,7 @@ beforeEach(async () => {
   vi.mocked(inspectVideo).mockResolvedValue(FULL_HD);
   vi.mocked(readWantedQualities).mockResolvedValue([480, 720, 1080]);
   vi.mocked(conversionRepository.startJob).mockResolvedValue(TICKET);
+  vi.mocked(makeSeekFrames).mockResolvedValue(SEEK_FRAMES);
   vi.mocked(conversionRepository.doesVideoExist).mockResolvedValue(true);
   vi.mocked(encodeQuality).mockImplementation(async ({ plan }) => {
     events.push(`made ${plan.name}`);
@@ -79,6 +98,52 @@ describe("when a video goes live", () => {
     await convert();
 
     expect(events).toEqual(["made 480p", "published 480"]);
+  });
+});
+
+describe("seek frames", () => {
+  function savedFrames() {
+    return vi.mocked(conversionRepository.publishVideo).mock.calls.map(([video]) => video.seekFrames);
+  }
+
+  it("go live together with the video, and are made once", async () => {
+    await convert();
+
+    expect(savedFrames()).toEqual([SEEK_FRAMES, null]);
+    expect(makeSeekFrames).toHaveBeenCalledExactlyOnceWith({
+      videoId: VIDEO_ID,
+      playlistPath: "new-upload/720p/index.m3u8",
+      durationSeconds: 20,
+    });
+  });
+
+  it("never stop a video from going live", async () => {
+    vi.mocked(makeSeekFrames).mockRejectedValue(new Error("no frames"));
+    await convert();
+
+    expect(events).toContain("published 480 and 720");
+    expect(savedFrames()).toEqual([null, null]);
+  });
+});
+
+describe("hover clip", () => {
+  it("is made from the 720p files and saved", async () => {
+    vi.mocked(makeHoverClip).mockResolvedValue("new-upload/hover-clip.mp4");
+    await convert();
+
+    expect(makeHoverClip).toHaveBeenCalledWith(expect.objectContaining({ playlistPath: "new-upload/720p/index.m3u8" }));
+    expect(previewFilesRepository.saveHoverClip).toHaveBeenCalledWith(VIDEO_ID, "new-upload/hover-clip.mp4");
+  });
+
+  it("never fails the conversion", async () => {
+    vi.mocked(makeHoverClip).mockRejectedValue(new Error("no clip"));
+    await convert();
+
+    expect(conversionRepository.finishJob).toHaveBeenCalled();
+  });
+
+  it("starts after the opening, and at the start of a very short video", () => {
+    expect([7200, 248, 21, 12].map(clipStart)).toEqual([720, 25, 1, 0]);
   });
 });
 

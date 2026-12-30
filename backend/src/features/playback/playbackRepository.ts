@@ -11,6 +11,7 @@ export async function findVideo(videoId: string): Promise<PlayableVideo | null> 
       needsAccount: true,
       title: { select: { status: true } },
       scenes: { orderBy: { startsAtSeconds: "asc" }, select: { name: true, startsAtSeconds: true } },
+      seekFrames: { omit: { videoId: true } },
     },
   });
   if (video === null) return null;

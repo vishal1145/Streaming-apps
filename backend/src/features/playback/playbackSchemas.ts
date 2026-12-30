@@ -11,11 +11,22 @@ export const BEAT_BODY_SCHEMA = zod.object({
   positionSeconds: zod.number().min(0).max(_LONGEST_FILM_SECONDS).transform(Math.floor),
 });
 
+const _SEEK_FRAMES_SCHEMA = zod.object({
+  sheetUrls: zod.array(zod.string()),
+  secondsBetween: zod.number().int(),
+  frameCount: zod.number().int(),
+  frameWidth: zod.number().int(),
+  frameHeight: zod.number().int(),
+  framesPerRow: zod.number().int(),
+  framesPerSheet: zod.number().int(),
+});
+
 export const PLAYBACK_SCHEMA = zod.object({
   watchSessionId: zod.string(),
   playlistUrl: zod.string(),
   resumeAtSeconds: zod.number().int(),
   scenes: zod.array(zod.object({ name: zod.string(), startsAtSeconds: zod.number().int() })),
+  seekFrames: _SEEK_FRAMES_SCHEMA.nullable(),
 });
 
 const _SIGNATURE_SCHEMA = zod.string().max(_LONGEST_LINK_PART);

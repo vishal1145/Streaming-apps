@@ -8,11 +8,13 @@ model Video {
   durationSeconds Int         @default(0) @map("duration_seconds")
   status          VideoStatus @default(WAITING_FOR_FILE)
   needsAccount    Boolean     @default(true) @map("needs_account")
+  hoverClipPath   String?     @map("hover_clip_path")
   createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz
 
   title         Title            @relation(fields: [titleId], references: [id], onDelete: Cascade)
   season        Season?          @relation(fields: [seasonId], references: [id], onDelete: SetNull)
   renditions    VideoRendition[]
+  seekFrames    SeekFrames?
   subtitles     Subtitle[]
   scenes        Scene[]
   uploads       Upload[]

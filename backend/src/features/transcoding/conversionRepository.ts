@@ -86,12 +86,26 @@ function _renditionOf({ qualityPixels, playlistPath, encoded, framesPerSecond }:
 }
 
 export async function publishVideo(video: FinishedVideo): Promise<void> {
-  const { videoId, uploadId, durationSeconds, qualities } = video;
+  const { videoId, uploadId, durationSeconds, qualities, seekFrames } = video;
   const renditions = qualities.map(_renditionOf);
   await database.$transaction([
     database.videoRendition.deleteMany({
       where: { videoId, NOT: { playlistPath: { startsWith: `${uploadId}/` } } },
     }),
+    database.video.updateMany({
+      where: { id: videoId, NOT: { hoverClipPath: { startsWith: `${uploadId}/` } } },
+      data: { hoverClipPath: null },
+    }),
+    database.seekFrames.deleteMany({ where: { videoId, NOT: { folderPath: { startsWith: `${uploadId}/` } } } }),
+    ...(seekFrames === null
+      ? []
+      : [
+          database.seekFrames.upsert({
+            where: { videoId },
+            create: { videoId, ...seekFrames },
+            update: seekFrames,
+          }),
+        ]),
     ...renditions.map((rendition) =>
       database.videoRendition.upsert({
         where: { videoId_qualityPixels: { videoId, qualityPixels: rendition.qualityPixels } },
