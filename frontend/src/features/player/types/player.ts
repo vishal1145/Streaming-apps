@@ -7,6 +7,8 @@ export type Scene = Playback["scenes"][number];
 
 export type ScreenPlace = "stage" | "mini" | "big";
 
+export type PictureSize = Readonly<{ width: number; height: number }>;
+
 export type StreamQuality = Readonly<{ level: number; label: string }>;
 
 export type PlayerState = Readonly<{

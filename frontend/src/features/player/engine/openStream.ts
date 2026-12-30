@@ -1,27 +1,18 @@
 import type Hls from "hls.js";
+import { usualHeight } from "../lib/streamQuality";
+import { AUTOMATIC_LEVEL } from "../store/usePlayer";
 import type { OpenStream, StreamEvents, StreamQuality } from "../types/player";
+import { limitToScreen } from "./limitToScreen";
 
 const _HLS_TYPE = "application/vnd.apple.mpegurl";
-const _WIDE_SCREEN = 16 / 9;
 const _LINK_EXPIRED_STATUS = 403;
 const _MOST_RECOVERIES = 4;
 const _WAIT_BEFORE_RECOVERY_MS = 1500;
 const _BUFFER_AHEAD_SECONDS = 30;
 const _BUFFER_BEHIND_SECONDS = 30;
-const _USUAL_HEIGHTS = [240, 360, 480, 720, 1080, 1440, 2160];
-
-function _qualityLabel(width: number, height: number): string {
-  const long = Math.max(width, height);
-  const short = Math.min(width, height);
-  const comparable = Math.max(short, long / _WIDE_SCREEN);
-  const closest = _USUAL_HEIGHTS.toSorted(
-    (first, second) => Math.abs(first - comparable) - Math.abs(second - comparable),
-  )[0];
-  return `${closest}p`;
-}
 
 function _readQualities(hls: Hls): StreamQuality[] {
-  return hls.levels.map(({ width, height }, level) => ({ level, label: _qualityLabel(width, height) })).reverse();
+  return hls.levels.map((size, level) => ({ level, label: `${usualHeight(size)}p` })).reverse();
 }
 
 function _openNatively(videoElement: HTMLVideoElement, playlistUrl: string, events: StreamEvents): OpenStream {
@@ -51,7 +42,9 @@ export async function openStream(
 
   const hls = new HlsPlayer({
     startPosition: startAtSeconds,
+    startLevel: AUTOMATIC_LEVEL,
     capLevelToPlayerSize: true,
+    capLevelController: limitToScreen(HlsPlayer),
     maxBufferLength: _BUFFER_AHEAD_SECONDS,
     maxMaxBufferLength: _BUFFER_AHEAD_SECONDS,
     backBufferLength: _BUFFER_BEHIND_SECONDS,
