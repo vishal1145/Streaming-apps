@@ -1,18 +1,15 @@
 "use client";
 
 import { PauseIcon, PlayIcon } from "@/shared/components/icons/commonIcons";
-import { Still } from "@/shared/components/ui/Still";
 import { classNames } from "@/shared/lib/classNames";
-import { useVideoSlot } from "../hooks/useVideoSlot";
 import { sceneAt } from "../lib/playback";
 import { usePlayer } from "../store/usePlayer";
 import type { VideoScreenProps } from "../types/props";
 import { StreamStatus } from "./StreamStatus";
+import { VideoPicture } from "./VideoPicture";
 
 export function VideoScreen({ film, place, tapLabel, onTap, corner, className, ref }: VideoScreenProps) {
-  const slotRef = useVideoSlot(place);
   const isPlaying = usePlayer((player) => player.isPlaying);
-  const hasPicture = usePlayer((player) => player.hasPicture);
   const isTrailer = usePlayer((player) => player.video?.kind === "TRAILER");
   const sceneName = usePlayer((player) => sceneAt(player.scenes, player.seconds)?.name);
   const label = isTrailer ? "Trailer" : sceneName;
@@ -20,12 +17,7 @@ export function VideoScreen({ film, place, tapLabel, onTap, corner, className, r
 
   return (
     <div ref={ref} className={classNames("group/video relative overflow-hidden bg-black text-white", className)}>
-      {hasPicture ? null : (
-        <div className="absolute inset-0">
-          <Still imageUrl={film.backdropUrl} description={`Artwork of ${film.name}`} sizes="100vw" frame="h-full" />
-        </div>
-      )}
-      <div ref={slotRef} className="absolute inset-0" />
+      <VideoPicture film={film} place={place} />
       <button
         type="button"
         aria-label={tapLabel}

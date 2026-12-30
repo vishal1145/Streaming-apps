@@ -72,6 +72,7 @@ export function answerWithSampleFilms(): void {
         { name: "Opening", startsAtSeconds: 0 },
         { name: "Something is off", startsAtSeconds: 2064 },
       ],
+      seekFrames: null,
     }),
   ]);
   answerRequests({

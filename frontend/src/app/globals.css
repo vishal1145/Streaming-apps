@@ -2,6 +2,12 @@
 
 @custom-variant light (&:where(.light, .light *));
 
+@custom-variant touch-screen {
+  @media (pointer: coarse), (width < 40rem) {
+    @slot;
+  }
+}
+
 @theme {
   --color-accent: #ff7a59;
   --color-accent-strong: #f0623d;
@@ -218,6 +224,79 @@ body {
   }
 }
 
+.big-screen {
+  --strong: #fff;
+  --soft: rgb(255 255 255 / 0.92);
+  --inverse: #12100d;
+  --ground: rgb(0 0 0 / 0.7);
+  --raised: #211d1a;
+  --tile: rgb(255 255 255 / 0.14);
+  background: #000;
+  color: #fff;
+  color-scheme: dark;
+}
+
+.big-screen-controls {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  transition: opacity 0.25s;
+}
+
+.big-screen-controls > * > *,
+.big-screen-controls > .big-touch-targets {
+  pointer-events: auto;
+}
+
+.big-screen[data-controls="hidden"] .big-screen-controls {
+  opacity: 0;
+}
+
+.big-screen[data-controls="hidden"] .big-screen-controls * {
+  pointer-events: none;
+}
+
+.big-screen-top,
+.big-screen-bottom {
+  position: absolute;
+  inset-inline: 0;
+  padding-right: max(1rem, env(safe-area-inset-right));
+  padding-left: max(1rem, env(safe-area-inset-left));
+}
+
+.big-screen-top {
+  top: 0;
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-bottom: 3.5rem;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.45) 50%, transparent);
+}
+
+.big-screen-top > * {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.big-screen-bottom {
+  bottom: 0;
+  padding-top: 3rem;
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.6) 50%, transparent);
+}
+
+@media (height < 30rem) {
+  .big-screen-bottom {
+    padding-top: 1rem;
+  }
+}
+
+.big-screen-bar {
+  padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+}
+
+.big-screen-seek > div > span {
+  display: none;
+}
+
 .mini-screen {
   animation: mini-screen-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -274,6 +353,29 @@ body {
   .mini-screen,
   .shimmer {
     animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .big-screen-controls,
+  .big-screen-controls * {
+    transition: none;
+  }
+}
+
+@media (pointer: coarse), (width < 40rem) {
+  .big-touch-targets button:not([role]) {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .big-screen-controls > .big-touch-targets > button {
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  .big-screen-controls > .big-touch-targets > span > button:not([role]) {
+    width: 4.25rem;
+    height: 4.25rem;
   }
 }
 

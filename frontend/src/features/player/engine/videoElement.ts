@@ -10,6 +10,7 @@ function _watchElement(element: HTMLVideoElement): void {
     durationchange() {
       if (Number.isFinite(element.duration)) usePlayer.setState({ durationSeconds: element.duration });
     },
+    loadeddata: () => usePlayer.setState({ hasPicture: true }),
     play: () => usePlayer.setState({ isPlaying: true, hasEnded: false }),
     pause: () => usePlayer.setState({ isPlaying: false }),
     waiting: () => usePlayer.setState({ isWaiting: true }),

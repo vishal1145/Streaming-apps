@@ -5,9 +5,19 @@ export type Playback = DataOf<"/playback/videos/{videoId}/start", "post">;
 
 export type Scene = Playback["scenes"][number];
 
+export type SeekFrames = NonNullable<Playback["seekFrames"]>;
+
+export type SheetSpot = Readonly<{ sheetUrl: string; column: number; row: number }>;
+
 export type ScreenPlace = "stage" | "mini" | "big";
 
 export type PictureSize = Readonly<{ width: number; height: number }>;
+
+export type SubtitleSpace = Readonly<{
+  screenHeight: number;
+  pictureSize: PictureSize;
+  coveredHeight: number;
+}>;
 
 export type StreamQuality = Readonly<{ level: number; label: string }>;
 
@@ -16,6 +26,9 @@ export type PlayerState = Readonly<{
   video: FilmVideo | null;
   watchSessionId: string | null;
   scenes: readonly Scene[];
+  seekFrames: SeekFrames | null;
+  aimSeconds: number | null;
+  heldSeconds: number | null;
   hasStarted: boolean;
   isPlaying: boolean;
   isWaiting: boolean;

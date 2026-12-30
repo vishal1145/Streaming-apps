@@ -44,6 +44,10 @@ export function activePlace({ isBigScreen, hasStarted, isStageVisible }: PlayerS
   return hasStarted ? "mini" : null;
 }
 
+export function needsControls({ isPlaying, isWaiting, aimSeconds, problem }: PlayerState): boolean {
+  return !isPlaying || isWaiting || aimSeconds !== null || problem !== null;
+}
+
 export function filmBeside(films: readonly Film[], film: Film, step: -1 | 1): Film | undefined {
   const position = films.findIndex((candidate) => candidate.id === film.id);
   return films.at((position + step) % films.length);
