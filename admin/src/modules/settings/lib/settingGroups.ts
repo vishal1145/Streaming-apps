@@ -23,7 +23,7 @@ export const ANNOUNCEMENT_SETTINGS: readonly SwitchSetting[] = [
 ];
 
 export const QUALITY_SETTINGS: readonly SwitchSetting[] = [
-  { name: "makes480p", label: "480p", description: "Ready first, so a title can go live early." },
+  { name: "makes480p", label: "480p", description: "For slow connections, so a video does not stop." },
   { name: "makes720p", label: "720p", description: "What phones play by default." },
   { name: "makes1080p", label: "1080p", description: "What computers and TVs play by default." },
   { name: "makes4k", label: "4K", description: "About five times the delivery cost of 1080p." },
