@@ -12,6 +12,7 @@ next-env.d.ts
 .eslintcache
 backend/src/core/database/generated
 backend/data
+backend/dump.rdb
 Claude outputs
 .DS_Store
 Thumbs.db
