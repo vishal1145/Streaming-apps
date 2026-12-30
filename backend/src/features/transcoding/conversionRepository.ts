@@ -1,6 +1,6 @@
 import { database } from "@/core/database";
 import { notFound } from "@/core/error-handling";
-import type { ConversionStep, ConversionTicket, FinishedQuality } from "./types/conversion";
+import type { ConversionStep, ConversionTicket, FinishedQuality, FinishedVideo } from "./types/conversion";
 
 const _BITS_PER_KILOBIT = 1000;
 const _JOBS_SHOWN = 50;
@@ -8,7 +8,7 @@ const _JOBS_SHOWN = 50;
 export async function createJob(videoId: string, uploadId: string): Promise<string> {
   const [job] = await database.$transaction([
     database.transcodeJob.create({ data: { videoId, uploadId }, select: { id: true } }),
-    database.video.update({ where: { id: videoId }, data: { status: "PROCESSING" } }),
+    database.video.updateMany({ where: { id: videoId, renditions: { none: {} } }, data: { status: "PROCESSING" } }),
   ]);
   return job.id;
 }
@@ -65,12 +65,15 @@ export async function noteProgress(jobId: string, currentStep: ConversionStep, p
 }
 
 export async function saveDuration(videoId: string, durationSeconds: number): Promise<void> {
-  await database.video.update({ where: { id: videoId }, data: { durationSeconds: Math.round(durationSeconds) } });
+  await database.video.updateMany({
+    where: { id: videoId, renditions: { none: {} } },
+    data: { durationSeconds: Math.round(durationSeconds) },
+  });
 }
 
-export async function publishQuality(quality: FinishedQuality): Promise<void> {
-  const { videoId, qualityPixels, playlistPath, encoded, framesPerSecond } = quality;
-  const rendition = {
+function _renditionOf({ qualityPixels, playlistPath, encoded, framesPerSecond }: FinishedQuality) {
+  return {
+    qualityPixels,
     playlistPath,
     framesPerSecond,
     widthPixels: encoded.widthPixels,
@@ -80,16 +83,26 @@ export async function publishQuality(quality: FinishedQuality): Promise<void> {
     averageKbps: Math.ceil(encoded.averageBitsPerSecond / _BITS_PER_KILOBIT),
     sizeBytes: BigInt(encoded.sizeBytes),
   };
+}
+
+export async function publishVideo(video: FinishedVideo): Promise<void> {
+  const { videoId, uploadId, durationSeconds, qualities } = video;
+  const renditions = qualities.map(_renditionOf);
   await database.$transaction([
     database.videoRendition.deleteMany({
-      where: { videoId, NOT: { playlistPath: { startsWith: `${playlistPath.split("/")[0]}/` } } },
+      where: { videoId, NOT: { playlistPath: { startsWith: `${uploadId}/` } } },
     }),
-    database.videoRendition.upsert({
-      where: { videoId_qualityPixels: { videoId, qualityPixels } },
-      create: { videoId, qualityPixels, ...rendition },
-      update: rendition,
+    ...renditions.map((rendition) =>
+      database.videoRendition.upsert({
+        where: { videoId_qualityPixels: { videoId, qualityPixels: rendition.qualityPixels } },
+        create: { videoId, ...rendition },
+        update: rendition,
+      }),
+    ),
+    database.video.update({
+      where: { id: videoId },
+      data: { status: "READY", durationSeconds: Math.round(durationSeconds) },
     }),
-    database.video.update({ where: { id: videoId }, data: { status: "READY" } }),
   ]);
 }
 

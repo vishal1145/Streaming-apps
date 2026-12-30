@@ -51,9 +51,15 @@ export type ConversionTicket = Readonly<{
 }>;
 
 export type FinishedQuality = Readonly<{
-  videoId: string;
   qualityPixels: number;
   playlistPath: string;
   encoded: EncodedVideo;
   framesPerSecond: number;
+}>;
+
+export type FinishedVideo = Readonly<{
+  videoId: string;
+  uploadId: string;
+  durationSeconds: number;
+  qualities: readonly FinishedQuality[];
 }>;
