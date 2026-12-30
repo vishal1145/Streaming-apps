@@ -15,12 +15,6 @@ export function TopBar({ user, search }: TopBarProps) {
       </Link>
       {search}
       <div className="flex items-center justify-end gap-2">
-        <span
-          title="Every name and number here is made up"
-          className="hidden rounded-md border border-dashed border-line px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-soft lg:inline"
-        >
-          Sample data
-        </span>
         <ThemeButton className="hidden md:grid" />
         <AccountMenu user={user} />
       </div>

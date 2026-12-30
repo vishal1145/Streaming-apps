@@ -1,14 +1,9 @@
-export type UploadStep = 0 | 1 | 2 | 3 | 4 | 5;
+import type { BodyOf, DataOf } from "@/core/http";
 
-export type Upload = Readonly<{
-  id: string;
-  fileName: string;
-  sizeBytes: number;
-  titleName: string;
-  artworkUrl: string;
-  step: UploadStep;
-  stepPercent: number;
-  isPaused: boolean;
-  problem: string | null;
-  finishedAt: string | null;
-}>;
+export type Upload = DataOf<"/admin/uploads">[number] & Readonly<{ isPaused: boolean }>;
+
+export type VideoKind = BodyOf<"/admin/uploads", "post">["videoKind"];
+
+export type NewUpload = Readonly<{ titleId: string; videoKind: VideoKind; files: readonly File[] }>;
+
+export type FileForUpload = Readonly<{ uploadId: string; file: File }>;

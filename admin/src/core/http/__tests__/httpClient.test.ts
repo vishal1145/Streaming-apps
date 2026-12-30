@@ -2,8 +2,7 @@ import { apiUrl } from "@test/apiUrl";
 import { server } from "@test/server";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
-import { onSessionEvent, useSessionStore } from "@/core/auth";
-import type { SessionEvent } from "@/core/auth";
+import { onSessionEnded, useSessionStore } from "@/core/auth";
 import { httpClient } from "../httpClient";
 
 const ADMIN = { id: "1", email: "admin@kissa.test", displayName: "Asha Rao", role: "ADMIN" as const };
@@ -24,7 +23,9 @@ describe("httpClient", () => {
   });
 
   it("turns a failed reply into an error that carries the server's message", async () => {
-    server.use(http.get(apiUrl("/titles"), () => HttpResponse.json({ message: "Title is locked" }, { status: 409 })));
+    server.use(
+      http.get(apiUrl("/titles"), () => HttpResponse.json({ error: { message: "Title is locked" } }, { status: 409 })),
+    );
 
     await expect(httpClient.get("/titles")).rejects.toMatchObject({ kind: "conflict", message: "Title is locked" });
   });
@@ -37,22 +38,22 @@ describe("httpClient", () => {
 
   it("ends the session when the server says it has expired", async () => {
     useSessionStore.getState().establish(ADMIN);
-    const events: SessionEvent[] = [];
-    const stopListening = onSessionEvent((event) => events.push(event));
+    const reasons: string[] = [];
+    const stopListening = onSessionEnded((reason) => reasons.push(reason));
     server.use(http.get(apiUrl("/titles"), () => new HttpResponse(null, { status: 401 })));
 
     await expect(httpClient.get("/titles")).rejects.toMatchObject({ kind: "authentication" });
-    expect(events).toEqual([{ type: "ended", reason: "expired" }]);
+    expect(reasons).toEqual(["expired"]);
     stopListening();
   });
 
   it("does not end anything when a signed-out visitor gets a 401", async () => {
-    const events: SessionEvent[] = [];
-    const stopListening = onSessionEvent((event) => events.push(event));
+    const reasons: string[] = [];
+    const stopListening = onSessionEnded((reason) => reasons.push(reason));
     server.use(http.post(apiUrl("/auth/email/verify-code"), () => new HttpResponse(null, { status: 401 })));
 
     await expect(httpClient.post("/auth/email/verify-code")).rejects.toMatchObject({ kind: "authentication" });
-    expect(events).toEqual([]);
+    expect(reasons).toEqual([]);
     stopListening();
   });
 });

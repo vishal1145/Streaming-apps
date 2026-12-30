@@ -2,17 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
-import { httpClient } from "@/core/http";
-import { validateServerData } from "@/core/validation";
-import { SESSION_REPLY_SCHEMA } from "./sessionSchemas";
+import { api } from "@/core/http";
 import type { Session, Viewer } from "./types/session";
 
-const _SESSION_ENDPOINT = "/auth/session";
 const _SESSION_KEY = ["session"] as const;
 
-async function _fetchViewer(): Promise<Viewer | null> {
-  const response = await httpClient.get(_SESSION_ENDPOINT);
-  return validateServerData(SESSION_REPLY_SCHEMA, response.data).user;
+function _fetchViewer(): Promise<Viewer | null> {
+  return api.get("/auth/session");
 }
 
 function _replaceViewer(queryClient: QueryClient, viewer: Viewer | null): void {

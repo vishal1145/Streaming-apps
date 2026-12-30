@@ -175,3 +175,8 @@ body {
     animation: none;
   }
 }
+
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}

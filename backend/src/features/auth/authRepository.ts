@@ -83,6 +83,10 @@ export async function findSessionUser(tokenHash: string): Promise<AuthUser | nul
   return session?.user ?? null;
 }
 
+export async function noteSeen(userId: string): Promise<void> {
+  await database.user.updateMany({ where: { id: userId }, data: { lastSeenAt: new Date() } });
+}
+
 export async function deleteSession(tokenHash: string): Promise<void> {
   await database.session.deleteMany({ where: { tokenHash } });
 }

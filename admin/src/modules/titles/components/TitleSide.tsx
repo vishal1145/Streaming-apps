@@ -23,10 +23,10 @@ export function TitleSide({ title }: TitleProps) {
     <>
       <h2 className={_HEADING_CLASS}>How viewers see it</h2>
       <div
-        style={{ backgroundImage: `linear-gradient(180deg, ${title.tint}, #0a0a0b)` }}
+        style={{ backgroundImage: `linear-gradient(180deg, ${title.themeColor}, #0a0a0b)` }}
         className="rounded-xl p-3 pb-4 text-white"
       >
-        <Thumbnail imageUrl={title.artworkUrl} size="full" className="rounded-lg" />
+        <Thumbnail imageUrl={title.backdropUrl} size="full" className="rounded-lg" />
         <b className="mt-3 block text-xl">{title.name}</b>
         <p className="mt-1 mb-3 text-sm text-white/80">{title.synopsis || "No synopsis yet."}</p>
         <span className="flex gap-1.5">
@@ -49,12 +49,12 @@ export function TitleSide({ title }: TitleProps) {
             key={tint}
             type="button"
             aria-label={`Use colour ${tint}`}
-            aria-pressed={tint === title.tint}
+            aria-pressed={tint === title.themeColor}
             style={{ backgroundColor: tint }}
-            onClick={() => update.mutate({ titleId: title.id, change: { tint } })}
+            onClick={() => update.mutate({ titleId: title.id, change: { themeColor: tint } })}
             className={classNames(
               "size-8.5 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-              tint === title.tint && "ring-3 ring-strong ring-inset",
+              tint === title.themeColor && "ring-3 ring-strong ring-inset",
             )}
           />
         ))}

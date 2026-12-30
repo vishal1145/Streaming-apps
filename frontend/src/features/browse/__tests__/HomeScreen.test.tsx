@@ -1,9 +1,14 @@
 import { fireEvent, screen, within } from "@testing-library/react";
-import { TitleGate, usePlayer } from "@/features/player";
+import { closePlayer, TitleGate, usePlayer } from "@/features/player";
+import { answerWithSampleFilms } from "@/test/sampleFilms";
 import { renderAsGuest, renderAsViewer } from "@/test/renderWithSession";
 import { HomeScreen } from "../components/HomeScreen";
 
 const push = jest.fn();
+
+jest.mock("@/features/player/engine/openStream", () => ({
+  openStream: () => Promise.resolve({ chooseLevel: jest.fn(), close: jest.fn() }),
+}));
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
@@ -26,7 +31,8 @@ async function openFromShelf(shelfName: string, filmName: string) {
 
 beforeEach(() => {
   push.mockReset();
-  usePlayer.getState().stop();
+  closePlayer();
+  answerWithSampleFilms();
 });
 
 describe("HomeScreen", () => {
@@ -55,7 +61,11 @@ describe("HomeScreen", () => {
     await openFromShelf("Trending now", "Tea Hill, Film");
     fireEvent.click(screen.getByRole("button", { name: "Watch the trailer" }));
 
-    expect(usePlayer.getState()).toMatchObject({ isTrailer: true, isPlaying: true, film: { name: "Tea Hill" } });
+    expect(usePlayer.getState()).toMatchObject({
+      isPlaying: true,
+      video: { kind: "TRAILER" },
+      film: { name: "Tea Hill" },
+    });
   });
 
   it("shows one language at a time", async () => {
@@ -70,7 +80,7 @@ describe("HomeScreen", () => {
     renderAsViewer(<HomeScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "Watch now" }));
 
-    expect(push).toHaveBeenCalledWith("/watch/the-last-lighthouse");
+    expect(push).toHaveBeenCalledWith("/watch/tea-hill");
   });
 
   it("shows a signed-in viewer where they stopped", async () => {

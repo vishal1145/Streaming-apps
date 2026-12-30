@@ -1,33 +1,45 @@
-import type { Film } from "@/features/catalog";
+import type { DataOf } from "@/core/http";
+import type { Film, FilmVideo } from "@/features/catalog";
 
-export type Quality = "Auto" | "1080p" | "720p" | "480p";
+export type Playback = DataOf<"/playback/videos/{videoId}/start", "post">;
 
-export type StartOptions = Readonly<{ seconds?: number; isTrailer?: boolean; isPaused?: boolean }>;
+export type Scene = Playback["scenes"][number];
+
+export type ScreenPlace = "stage" | "mini" | "big";
+
+export type StreamQuality = Readonly<{ level: number; label: string }>;
 
 export type PlayerState = Readonly<{
   film: Film | null;
-  isTrailer: boolean;
+  video: FilmVideo | null;
+  watchSessionId: string | null;
+  scenes: readonly Scene[];
   hasStarted: boolean;
   isPlaying: boolean;
+  isWaiting: boolean;
+  hasEnded: boolean;
+  hasPicture: boolean;
+  problem: string | null;
   seconds: number;
+  durationSeconds: number;
+  qualities: readonly StreamQuality[];
+  chosenLevel: number;
+  playingLevel: number;
   hasSubtitles: boolean;
-  quality: Quality;
   volume: number;
   isStageVisible: boolean;
   isBigScreen: boolean;
   isLightsOff: boolean;
-  start: (film: Film, options?: StartOptions) => void;
-  stop: () => void;
-  togglePlaying: () => void;
-  jumpTo: (seconds: number) => void;
-  jumpBy: (seconds: number) => void;
-  toggleSubtitles: () => void;
-  setQuality: (quality: Quality) => void;
-  setVolume: (volume: number) => void;
-  setStageVisible: (isStageVisible: boolean) => void;
-  setBigScreen: (isBigScreen: boolean) => void;
-  setLightsOff: (isLightsOff: boolean) => void;
 }>;
+
+export type StreamEvents = Readonly<{
+  onQualities: (qualities: readonly StreamQuality[]) => void;
+  onLevelChange: (level: number) => void;
+  onLinkExpired: () => void;
+  onFailure: () => void;
+}>;
+
+export type OpenStream = Readonly<{ chooseLevel: (level: number) => void; close: () => void }>;
 
 export type TitleGateState = Readonly<{
   film: Film | null;

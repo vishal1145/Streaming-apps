@@ -1,24 +1,20 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { forgetViewer } from "@/core/auth";
+import { useMutation } from "@tanstack/react-query";
+import { endSession } from "@/core/auth";
 import { toAppError } from "@/core/error-handling";
-import { httpClient } from "@/core/http";
+import { api } from "@/core/http";
 import { notify } from "@/shared/lib/notify";
 
-const _SIGN_OUT_ENDPOINT = "/auth/sign-out";
-
-async function _signOut(): Promise<void> {
-  await httpClient.post(_SIGN_OUT_ENDPOINT);
+function _signOut(): Promise<void> {
+  return api.post("/auth/sign-out");
 }
 
 export function useSignOut() {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: _signOut,
     onSuccess() {
-      forgetViewer(queryClient);
+      endSession("logout");
       notify("You are signed out.");
     },
     onError(error) {

@@ -25,8 +25,8 @@ export function Rail() {
       </RailLink>
       <hr className="my-1.5 w-8 border-raised" />
       {savedFilms.map((film) => (
-        <RailLink key={film.id} href={APP_ROUTES.watch(film.id)} name={film.name}>
-          <Still imageUrl={film.artworkUrl} sizes="44px" frame="size-11 rounded-lg" />
+        <RailLink key={film.id} href={APP_ROUTES.watch(film.slug)} name={film.name}>
+          <Still imageUrl={film.backdropUrl} sizes="44px" frame="size-11 rounded-lg" />
         </RailLink>
       ))}
       <Link href={APP_ROUTES.myList} className="sr-only focus:not-sr-only">

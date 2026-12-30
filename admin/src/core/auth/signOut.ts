@@ -1,11 +1,10 @@
-import { httpClient } from "@/core/http/httpClient";
-import { AUTH_ENDPOINTS } from "./authEndpoints";
-import { announceSessionEvent } from "./sessionEvents";
+import { api } from "@/core/http/api";
+import { endSession } from "./sessionEnded";
 
 export async function signOut(): Promise<void> {
   try {
-    await httpClient.post(AUTH_ENDPOINTS.signOut);
+    await api.post("/auth/sign-out");
   } finally {
-    announceSessionEvent({ type: "ended", reason: "signedOut" });
+    endSession("logout");
   }
 }

@@ -23,7 +23,7 @@ export function WatchingNow({ titles }: WatchingNowProps) {
           to={titlePath(title.titleId)}
           className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-1.5 py-2 hover:bg-tile focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <Thumbnail imageUrl={title.artworkUrl} />
+          <Thumbnail imageUrl={title.backdropUrl} />
           <span>
             <b className="block truncate">{title.name}</b>
             <span

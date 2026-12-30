@@ -5,24 +5,23 @@ import { SectionHeading } from "@/shared/components/layout/SectionHeading";
 import { Still } from "@/shared/components/ui/Still";
 import { classNames } from "@/shared/lib/classNames";
 import { formatClock } from "@/shared/lib/formatters";
-import { sceneAt } from "../lib/playback";
+import { playFrom } from "../engine/playerControls";
+import { sceneAt, sceneCrop } from "../lib/playback";
 import { usePlayer } from "../store/usePlayer";
 
 export function SceneList({ film }: FilmProps) {
-  const currentScene = usePlayer((player) => sceneAt(film, player.seconds)?.name);
-
-  function playFrom(seconds: number) {
-    usePlayer.getState().start(film, { seconds });
-  }
+  const scenes = usePlayer((player) => player.scenes);
+  const currentScene = usePlayer((player) => sceneAt(player.scenes, player.seconds));
+  if (scenes.length === 0) return null;
 
   return (
     <section aria-label="Scenes" className="mt-8">
       <SectionHeading title="Scenes" />
       <ol className="poster-shelf grid-cols-5 gap-2.5 lg:grid">
-        {film.scenes.map((scene) => {
-          const isCurrent = scene.name === currentScene;
+        {scenes.map((scene) => {
+          const isCurrent = scene === currentScene;
           return (
-            <li key={scene.name} className="w-32 shrink-0 lg:w-auto">
+            <li key={scene.startsAtSeconds} className="w-32 shrink-0 lg:w-auto">
               <button
                 type="button"
                 aria-current={isCurrent}
@@ -33,9 +32,9 @@ export function SceneList({ film }: FilmProps) {
                 )}
               >
                 <Still
-                  imageUrl={film.artworkUrl}
-                  crop={scene.crop}
-                  className={classNames("w-full rounded-md", isCurrent && "outline-2 outline-accent")}
+                  imageUrl={film.backdropUrl}
+                  crop={sceneCrop(scenes, scene)}
+                  className={classNames("w-full", isCurrent && "outline-2 outline-accent")}
                 />
                 <b className="leading-tight">{scene.name}</b>
                 <span className="font-mono text-xs text-soft">{formatClock(scene.startsAtSeconds)}</span>

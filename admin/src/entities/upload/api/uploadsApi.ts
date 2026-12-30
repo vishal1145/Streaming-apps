@@ -1,58 +1,30 @@
-import { sampleReply } from "@/shared/lib/sampleReply";
-import { isMoving } from "../lib/uploadSteps";
-import type { Upload, UploadStep } from "../types/upload";
-import { SAMPLE_NEW_UPLOAD, SAMPLE_UPLOADS } from "./sampleUploads";
+import { api } from "@/core/http";
+import { isSending, pauseSending, resumeSending, sendFile, stopSending } from "../lib/fileSender";
+import type { NewUpload, Upload } from "../types/upload";
 
-const _PERCENT_PER_LOOK = [3, 34, 6, 6, 6];
-const _FULL_PERCENT = 100;
-const _LAST_STEP = 5;
-
-let _uploads: Upload[] = SAMPLE_UPLOADS;
-
-function _moveForward(upload: Upload): Upload {
-  if (!isMoving(upload) || upload.isPaused) return upload;
-  const stepPercent = upload.stepPercent + (_PERCENT_PER_LOOK[upload.step] ?? 0);
-  if (stepPercent < _FULL_PERCENT) return { ...upload, stepPercent };
-  const step = (upload.step + 1) as UploadStep;
-  const isDone = step === _LAST_STEP;
-  return {
-    ...upload,
-    step,
-    stepPercent: isDone ? _FULL_PERCENT : 0,
-    finishedAt: isDone ? new Date().toISOString() : null,
-  };
+export async function fetchUploads(): Promise<readonly Upload[]> {
+  const uploads = await api.get("/admin/uploads");
+  return uploads.map((upload) => ({ ...upload, isPaused: upload.stage === "RECEIVING" && !isSending(upload.id) }));
 }
 
-function _change(uploadId: string, change: Partial<Upload>): Promise<void> {
-  _uploads = _uploads.map((upload) => (upload.id === uploadId ? { ...upload, ...change } : upload));
-  return sampleReply(undefined);
+export async function startUploads({ titleId, videoKind, files }: NewUpload): Promise<void> {
+  for (const file of files) {
+    const wanted = { titleId, videoKind, fileName: file.name, sizeBytes: file.size };
+    const { uploadId } = await api.post("/admin/uploads", { body: wanted });
+    sendFile({ uploadId, file });
+  }
 }
 
-export function fetchUploads(): Promise<Upload[]> {
-  _uploads = _uploads.map(_moveForward);
-  return sampleReply(_uploads);
+export async function pauseUpload(upload: Upload): Promise<void> {
+  if (upload.isPaused) resumeSending(upload.id);
+  else await pauseSending(upload.id);
 }
 
-export function startUploads(files: readonly File[]): Promise<void> {
-  const started = files.map((file) => ({
-    ...SAMPLE_NEW_UPLOAD,
-    id: crypto.randomUUID(),
-    fileName: file.name,
-    sizeBytes: file.size,
-  }));
-  _uploads = [...started, ..._uploads];
-  return sampleReply(undefined);
+export async function retryUpload({ jobId }: Upload): Promise<void> {
+  if (jobId !== null) await api.post("/admin/jobs/{jobId}/retry", { path: { jobId } });
 }
 
-export function pauseUpload(upload: Upload): Promise<void> {
-  return _change(upload.id, { isPaused: !upload.isPaused });
-}
-
-export function retryUpload(upload: Upload): Promise<void> {
-  return _change(upload.id, { problem: null, stepPercent: 0 });
-}
-
-export function removeUpload(upload: Upload): Promise<void> {
-  _uploads = _uploads.filter((known) => known.id !== upload.id);
-  return sampleReply(undefined);
+export async function removeUpload({ id }: Upload): Promise<void> {
+  await stopSending(id);
+  await api.delete("/admin/uploads/{uploadId}", { path: { uploadId: id } });
 }

@@ -6,6 +6,7 @@ import { codeChallengeOf } from "@/shared/lib";
 import { forgetEverything, readGoogleLinkCount, readSessions } from "./support/fakeAuthRepository";
 import { answerAsGoogle } from "./support/fakeGoogle";
 
+vi.mock("@/features/settings/settingsRepository", () => ({ findSavedSettings: async () => ({}) }));
 vi.mock("../authRepository", () => import("./support/fakeAuthRepository"));
 
 let server: ApiServer;
@@ -49,10 +50,10 @@ describe("sign-in options", () => {
     const withoutGoogle = await server.inject({ method: "GET", url: "/auth/options" });
     const start = await server.inject({ method: "GET", url: "/auth/google/start" });
 
-    expect(withGoogle.json()).toEqual({ googleSignIn: true });
-    expect(withoutGoogle.json()).toEqual({ googleSignIn: false });
+    expect(withGoogle.json().data).toEqual({ googleSignIn: true, emailSignIn: true });
+    expect(withoutGoogle.json().data).toEqual({ googleSignIn: false, emailSignIn: true });
     expect(start.statusCode).toBe(503);
-    expect(start.json().code).toBe("AUTH_GOOGLE_NOT_SET_UP");
+    expect(start.json().error.code).toBe("AUTH_GOOGLE_NOT_SET_UP");
   });
 });
 
@@ -79,7 +80,7 @@ describe("signing in with Google", () => {
 
     expect(reply.statusCode).toBe(302);
     expect(reply.headers.location).toBe(env.WEB_ORIGIN);
-    expect(session.json().user).toMatchObject({ email: "google.viewer@example.com", displayName: "Google Viewer" });
+    expect(session.json().data).toMatchObject({ email: "google.viewer@example.com", displayName: "Google Viewer" });
     expect(codeChallengeOf(google.lastCodeVerifier)).toBe(codeChallenge);
   });
 

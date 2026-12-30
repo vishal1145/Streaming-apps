@@ -14,7 +14,7 @@ export function EmailStep({ onCodeSent }: EmailStepProps) {
   function handleValidEmail({ email }: EmailForm) {
     requestCode.mutate(email, {
       onSuccess: () => onCodeSent(email),
-      onError: (error) => notify.fromError(error, "Could not send the code"),
+      onError: (error) => notify.fromError(error),
     });
   }
 

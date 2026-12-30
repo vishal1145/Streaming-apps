@@ -1,11 +1,11 @@
 "use client";
 
 import { PauseIcon, PlayIcon } from "@/shared/components/icons/commonIcons";
+import { togglePlaying } from "../engine/playerControls";
 import { usePlayer } from "../store/usePlayer";
 
 export function PlayButton() {
   const isPlaying = usePlayer((player) => player.isPlaying);
-  const togglePlaying = usePlayer((player) => player.togglePlaying);
 
   return (
     <button

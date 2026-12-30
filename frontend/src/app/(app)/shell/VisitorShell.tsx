@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { VisitorListPanel, VisitorSearch } from "@/features/browse";
-import { BigScreen, MiniScreen, TitleGate, usePlaybackClock, usePlayer, VisitorPlayerBar } from "@/features/player";
+import { BigScreen, MiniScreen, TitleGate, usePlaybackFlow, usePlayer, VisitorPlayerBar } from "@/features/player";
 import { ModalFrame } from "@/shared/components/overlay/ModalFrame";
 import { classNames } from "@/shared/lib/classNames";
 import type { RootLayoutProps } from "../../types/props";
@@ -15,7 +15,7 @@ export function VisitorShell({ children }: RootLayoutProps) {
   const [isListOpen, setIsListOpen] = useState(false);
   const isAnythingLoaded = usePlayer((player) => player.film !== null);
   const isLightsOff = usePlayer((player) => player.isLightsOff);
-  usePlaybackClock();
+  usePlaybackFlow();
 
   return (
     <div className={classNames("app-shell", isLightsOff && "lights-off")}>

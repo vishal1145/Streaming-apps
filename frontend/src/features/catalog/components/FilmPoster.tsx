@@ -6,9 +6,9 @@ export function FilmPoster({ film, sizes }: FilmPosterProps) {
   return (
     <Poster
       title={film.name}
-      imageUrl={film.artworkUrl}
+      imageUrl={film.posterUrl}
       label={isFreeToWatch(film) ? "Short" : "Kissa original"}
-      focusPercent={film.focusPercent}
+      focusPercent={film.posterFocusPercent}
       sizes={sizes}
     />
   );

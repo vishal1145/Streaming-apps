@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { announceSessionEvent, useSessionStore } from "@/core/auth";
+import { useSessionStore } from "@/core/auth";
 import { verifySignInCode } from "../api/authApi";
 
 export function useVerifyCode() {
@@ -7,7 +7,6 @@ export function useVerifyCode() {
     mutationFn: verifySignInCode,
     onSuccess(user) {
       useSessionStore.getState().establish(user);
-      announceSessionEvent({ type: "started" });
     },
   });
 }

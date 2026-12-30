@@ -3,9 +3,10 @@ model TranscodeJob {
   videoId         String    @map("video_id") @db.Uuid
   uploadId        String    @map("upload_id") @db.Uuid
   status          JobStatus @default(QUEUED)
-  currentStep     String    @default("upload") @map("current_step")
+  currentStep     ConversionStep @default(UPLOAD) @map("current_step")
   progressPercent Int       @default(0) @map("progress_percent")
   attempts        Int       @default(0)
+  workerName      String?   @map("worker_name")
   failureReason   String?   @map("failure_reason")
   startedAt       DateTime? @map("started_at") @db.Timestamptz
   finishedAt      DateTime? @map("finished_at") @db.Timestamptz
@@ -24,4 +25,14 @@ enum JobStatus {
   RUNNING
   DONE
   FAILED
+}
+
+enum ConversionStep {
+  UPLOAD
+  CHECK
+  MAKE_480P
+  MAKE_720P
+  MAKE_1080P
+  MAKE_2160P
+  READY
 }

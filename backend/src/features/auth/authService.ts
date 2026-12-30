@@ -119,6 +119,12 @@ export async function readSessionUser(sessionToken: string): Promise<AuthUser | 
   return user === null || user.isBlocked ? null : user;
 }
 
+export async function readCurrentUser(sessionToken: string): Promise<AuthUser | null> {
+  const user = await readSessionUser(sessionToken);
+  if (user !== null) await authRepository.noteSeen(user.id);
+  return user;
+}
+
 export async function findCaller(sessionToken: string): Promise<SessionIdentity | null> {
   const user = await readSessionUser(sessionToken);
   return user === null ? null : { userId: user.id, role: user.role };

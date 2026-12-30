@@ -1,10 +1,13 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { answerWithSampleApi } from "@test/sampleApi";
 import { renderWithProviders } from "@test/renderWithProviders";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { SettingsPage } from "../pages/SettingsPage";
 
 describe("SettingsPage", () => {
+  beforeEach(answerWithSampleApi);
+
   it("offers to save only after something changed", async () => {
     renderWithProviders(<SettingsPage />);
     await userEvent.click(await screen.findByRole("switch", { name: /^4K/ }));

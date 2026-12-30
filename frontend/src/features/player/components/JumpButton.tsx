@@ -1,11 +1,8 @@
-"use client";
-
-import { usePlayer } from "../store/usePlayer";
+import { jumpBy } from "../engine/playerControls";
 import type { JumpButtonProps } from "../types/controls";
 import { PlainControl } from "./PlainControl";
 
 export function JumpButton({ seconds, className }: JumpButtonProps) {
-  const jumpBy = usePlayer((player) => player.jumpBy);
   const isForward = seconds > 0;
 
   return (

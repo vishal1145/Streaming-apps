@@ -15,6 +15,12 @@ export const APP_ROUTES = {
   settings: "/settings",
 };
 
+export const TITLE_PARAMETER = "title";
+
+export function uploadPathFor(titleId: string): string {
+  return `${APP_ROUTES.uploads}?${TITLE_PARAMETER}=${titleId}`;
+}
+
 export function titlePath(titleId: string): string {
   return APP_ROUTES.title.replace(":titleId", encodeURIComponent(titleId));
 }

@@ -19,7 +19,7 @@ export function QuickPicks({ films }: FilmListProps) {
           onClick={() => playFilm(film)}
           className="flex h-14 min-w-0 cursor-pointer items-center gap-3 overflow-hidden rounded-lg bg-tile pr-2.5 text-left transition-colors hover:bg-raised focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <Still imageUrl={film.artworkUrl} sizes="100px" frame="size-14 shrink-0 sm:w-25" />
+          <Still imageUrl={film.backdropUrl} sizes="100px" frame="size-14 shrink-0 sm:w-25" />
           <span className="line-clamp-2 leading-tight font-bold">{film.name}</span>
         </button>
       ))}

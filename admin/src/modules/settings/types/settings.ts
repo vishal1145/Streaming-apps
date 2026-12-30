@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import type { Control } from "react-hook-form";
-import type * as zod from "zod";
-import type { SITE_SETTINGS_SCHEMA } from "../schemas/settingsSchema";
+import type { DataOf } from "@/core/http";
 
-export type SiteSettings = zod.infer<typeof SITE_SETTINGS_SCHEMA>;
+export type SiteSettings = DataOf<"/admin/settings">;
 
 export type SwitchSettingName = Exclude<keyof SiteSettings, "announcement">;
 

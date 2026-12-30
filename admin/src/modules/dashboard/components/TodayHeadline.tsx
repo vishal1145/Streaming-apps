@@ -1,10 +1,15 @@
 import { Link } from "react-router";
 import { titlePath } from "@/shared/constants/appRoutes";
-import { formatWhole } from "@/shared/lib/countText";
+import { countText } from "@/shared/lib/countText";
 import { useWatchingNow } from "../queries/useDashboard";
 import type { SummaryProps } from "../types/props";
 
 const _TODAY = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+function _changeText(changePercent: number | null): string {
+  if (changePercent === null) return "";
+  return `, ${Math.abs(changePercent)}% ${changePercent < 0 ? "down" : "up"} on the day before`;
+}
 
 export function TodayHeadline({ summary }: SummaryProps) {
   const { data: watchingNow = [] } = useWatchingNow();
@@ -21,7 +26,7 @@ export function TodayHeadline({ summary }: SummaryProps) {
         right now
       </h1>
       <p className="mt-3 max-w-[58ch] text-lg text-pretty text-soft">
-        {formatWhole(viewsToday)} views in the last 24 hours, {summary.viewsChangePercent}% up on the day before.
+        {countText(viewsToday, "view")} in the last 24 hours{_changeText(summary.viewsChangePercent)}.
         {favourite ? (
           <>
             {" Most people are on "}

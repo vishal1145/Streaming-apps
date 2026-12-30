@@ -1,31 +1,17 @@
-export type TitleKind = "FILM" | "SERIES" | "SHORT";
+import type { BodyOf, DataOf } from "@/core/http";
 
-export type TitleStatus = "PUBLISHED" | "DRAFT" | "CONVERTING" | "FAILED" | "ARCHIVED";
+export type Title = DataOf<"/admin/titles">[number];
 
-export type Title = Readonly<{
-  id: string;
-  name: string;
-  kind: TitleKind;
-  status: TitleStatus;
-  category: string;
-  language: string;
-  year: number;
-  synopsis: string;
-  ageRating: string;
-  tint: string;
-  artworkUrl: string;
-  videoCount: number;
-  runtimeSeconds: number | null;
-  viewCount: number;
-  likeCount: number;
-  commentCount: number;
-  updatedAt: string;
-}>;
+export type TitleKind = Title["kind"];
 
-export type TitleDetails = Pick<Title, "name" | "synopsis" | "kind" | "year" | "language" | "ageRating" | "category">;
+export type TitleStatus = Title["status"];
 
-export type TitleChange = Partial<Omit<Title, "id" | "updatedAt">>;
+export type TitleChange = BodyOf<"/admin/titles/{titleId}", "patch">;
 
 export type TitleUpdate = Readonly<{ titleId: string; change: TitleChange }>;
 
-export type NewTitle = Pick<Title, "name" | "kind">;
+export type NewTitle = BodyOf<"/admin/titles", "post">;
+
+export type CreatedTitle = DataOf<"/admin/titles", "post">;
+
+export type ArtworkChange = Readonly<{ titleId: string; kind: "poster" | "backdrop"; image: File }>;

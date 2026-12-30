@@ -12,7 +12,7 @@ export function CodeStep({ email, onChangeEmail }: CodeStepProps) {
   const form = useForm<CodeForm>({ resolver: zodResolver(CODE_FORM_SCHEMA), defaultValues: { code: "" } });
 
   function handleValidCode({ code }: CodeForm) {
-    verifyCode.mutate({ email, code }, { onError: (error) => notify.fromError(error, "That code did not work") });
+    verifyCode.mutate({ email, code }, { onError: (error) => notify.fromError(error) });
   }
 
   return (

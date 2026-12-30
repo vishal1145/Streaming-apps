@@ -1,0 +1,203 @@
+[
+  {
+    "name": "Monsoon Express",
+    "kind": "FILM",
+    "category": "Mystery",
+    "language": "Marathi",
+    "themeColor": "#1f5a63",
+    "posterFocusPercent": 82,
+    "artwork": "train",
+    "synopsis": "The train left with 212 passengers. The conductor has now counted 213, twice.",
+    "lines": [
+      "Count them again. Slowly this time.",
+      "Two hundred and thirteen, sir.",
+      "Nobody boarded after Lonavala. Nobody."
+    ]
+  },
+  {
+    "name": "The Last Lighthouse",
+    "kind": "FILM",
+    "category": "Drama",
+    "language": "Hindi",
+    "themeColor": "#3a2560",
+    "posterFocusPercent": 74,
+    "artwork": "lighthouse",
+    "synopsis": "One week before the light goes automatic, a boat that sank in 1987 answers the keeper’s signal.",
+    "lines": [
+      "That boat went down before you were born.",
+      "Then who is flashing back at us?",
+      "Keep the lamp turning. Whatever happens."
+    ]
+  },
+  {
+    "name": "Salt Road",
+    "kind": "SERIES",
+    "category": "Adventure",
+    "language": "Hindi",
+    "themeColor": "#2c4580",
+    "posterFocusPercent": 56,
+    "artwork": "desert",
+    "synopsis": "A guide who has stopped speaking walks strangers across the salt flats, one crossing per episode.",
+    "lines": [
+      "We walk when the moon says so.",
+      "There is no well on this map.",
+      "Maps are only what somebody remembered."
+    ]
+  },
+  {
+    "name": "Paper Kites",
+    "kind": "FILM",
+    "category": "Family",
+    "language": "Gujarati",
+    "themeColor": "#7a2d4a",
+    "posterFocusPercent": 62,
+    "artwork": "kites",
+    "synopsis": "Three cousins, one rooftop, and a kite fight their grandfather lost forty years ago.",
+    "lines": [
+      "Hold the string. Not the kite, the string!",
+      "Dada lost on this very roof.",
+      "Then today the roof gets a new story."
+    ]
+  },
+  {
+    "name": "Night Market",
+    "kind": "FILM",
+    "category": "Thriller",
+    "language": "Tamil",
+    "themeColor": "#2a2f78",
+    "posterFocusPercent": 50,
+    "artwork": "market",
+    "synopsis": "Every stall closes at midnight. One of them was never there in the morning.",
+    "lines": ["That stall was not here yesterday.", "Don’t buy anything after twelve.", "It’s 11:58. Walk faster."]
+  },
+  {
+    "name": "Tea Hill",
+    "kind": "FILM",
+    "category": "Drama",
+    "language": "Malayalam",
+    "themeColor": "#1e5a3c",
+    "posterFocusPercent": 26,
+    "artwork": "tea",
+    "synopsis": "She can taste which slope a leaf grew on. The estate’s new owner would rather she couldn’t.",
+    "lines": [
+      "This one is from the east face. Taste it again.",
+      "You can’t know that from one sip.",
+      "I knew your father’s tea the same way."
+    ]
+  },
+  {
+    "name": "The Understudy",
+    "kind": "FILM",
+    "category": "Mystery",
+    "language": "Hindi",
+    "themeColor": "#6b1f2a",
+    "posterFocusPercent": 50,
+    "artwork": "curtain",
+    "synopsis": "The lead never arrives on opening night. Nobody in the company remembers casting him.",
+    "lines": [
+      "Who is supposed to be sitting in that chair?",
+      "Check the programme. Read me the name.",
+      "There is no name. There never was."
+    ]
+  },
+  {
+    "name": "Orbit Nine",
+    "kind": "FILM",
+    "category": "Sci-fi",
+    "language": "English",
+    "themeColor": "#232c66",
+    "posterFocusPercent": 56,
+    "artwork": "orbit",
+    "synopsis": "The ninth orbit is always the quiet one. This time something knocks back.",
+    "lines": ["Control, say that again. Who is knocking?", "Nothing is out there on nine.", "Then tell it to stop."]
+  },
+  {
+    "name": "Deep Blue School",
+    "kind": "FILM",
+    "category": "Family",
+    "language": "Hindi",
+    "themeColor": "#114a80",
+    "posterFocusPercent": 50,
+    "artwork": "whale",
+    "synopsis": "A whale calf keeps skipping class to follow the fishing boats. Her teacher is 90 years old.",
+    "lines": [
+      "Boats are not friends. Boats are weather.",
+      "But this one sings back!",
+      "Then we listen from far away. Deal?"
+    ]
+  },
+  {
+    "name": "After Sign-Off",
+    "kind": "FILM",
+    "category": "Thriller",
+    "language": "English",
+    "themeColor": "#3d3a47",
+    "posterFocusPercent": 50,
+    "artwork": "zero",
+    "synopsis": "The channel stops broadcasting at midnight. At 12:04 the test card blinks.",
+    "lines": ["Is anyone still in the control room?", "We went off air four minutes ago.", "Then who is watching us?"]
+  },
+  {
+    "name": "Chai Break",
+    "kind": "SHORT",
+    "category": "Comedy",
+    "language": "Hindi",
+    "themeColor": "#1e5a3c",
+    "posterFocusPercent": 70,
+    "artwork": "tea",
+    "synopsis": "One kettle, one minute, and the longest queue in the office.",
+    "lines": [
+      "Two sugars. No, three. No, wait.",
+      "Sir, there are eleven people behind you.",
+      "Then make it eleven sugars."
+    ]
+  },
+  {
+    "name": "Night Garden",
+    "kind": "SHORT",
+    "category": "Family",
+    "language": "No words",
+    "themeColor": "#12403f",
+    "posterFocusPercent": 38,
+    "artwork": "garden",
+    "synopsis": "The flowers only open when nobody is counting them.",
+    "lines": ["(a flower opens)", "(another, behind you)", "(do not turn around too fast)"]
+  },
+  {
+    "name": "Night Bus",
+    "kind": "SHORT",
+    "category": "Thriller",
+    "language": "Tamil",
+    "themeColor": "#2a2f78",
+    "posterFocusPercent": 18,
+    "artwork": "market",
+    "synopsis": "The last bus home has one passenger too many.",
+    "lines": ["Driver, how many tickets did you sell?", "Six.", "Count the heads in your mirror."]
+  },
+  {
+    "name": "Paper Boat",
+    "kind": "SHORT",
+    "category": "Family",
+    "language": "Hindi",
+    "themeColor": "#114a80",
+    "posterFocusPercent": 24,
+    "artwork": "whale",
+    "synopsis": "A paper boat, a gutter, and the longest voyage on the street.",
+    "lines": ["She will not make it past the drain.", "She made it past the drain!", "Captain, we need a bigger ocean."]
+  },
+  {
+    "name": "Last Row",
+    "kind": "SHORT",
+    "category": "Drama",
+    "language": "Marathi",
+    "themeColor": "#6b1f2a",
+    "posterFocusPercent": 20,
+    "artwork": "curtain",
+    "synopsis": "An usher watches the same closing scene for the four-thousandth time, and finally claps.",
+    "lines": [
+      "You have seen this every night for eleven years.",
+      "Tonight he said the line differently.",
+      "Nobody else noticed. That is why I clapped."
+    ]
+  }
+]

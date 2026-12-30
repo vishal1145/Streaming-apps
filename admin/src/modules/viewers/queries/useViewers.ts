@@ -1,11 +1,16 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notify } from "@/shared/lib/notify";
 import { fetchViewers, switchBlocked } from "../api/viewersApi";
+import type { ViewerSearch } from "../types/viewer";
 
-const _VIEWERS_KEY = ["viewers"] as const;
+const _VIEWERS = "viewers";
 
-export function useViewers() {
-  return useQuery({ queryKey: _VIEWERS_KEY, queryFn: fetchViewers });
+export function useViewers(wanted: ViewerSearch) {
+  return useQuery({
+    queryKey: [_VIEWERS, wanted],
+    queryFn: () => fetchViewers(wanted),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useSwitchBlocked() {
@@ -15,7 +20,7 @@ export function useSwitchBlocked() {
     mutationFn: switchBlocked,
     onSuccess(_reply, viewer) {
       notify.success(`${viewer.name} ${viewer.isBlocked ? "unblocked" : "blocked"}`);
-      return queryClient.invalidateQueries({ queryKey: _VIEWERS_KEY });
+      return queryClient.invalidateQueries({ queryKey: [_VIEWERS] });
     },
     onError: (error) => notify.fromError(error),
   });

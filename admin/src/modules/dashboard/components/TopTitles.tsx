@@ -24,7 +24,7 @@ export function TopTitles({ titles }: WatchingNowProps) {
             >
               <span className="relative block overflow-hidden rounded-xl">
                 <Thumbnail
-                  imageUrl={title.artworkUrl}
+                  imageUrl={title.backdropUrl}
                   size="full"
                   className="transition-transform duration-300 hover:scale-105"
                 />

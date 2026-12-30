@@ -1,9 +1,8 @@
+import type { DataOf } from "@/core/http";
 import type { FilmProps } from "@/features/catalog";
 
-export type PlaceByFilm = Readonly<Record<string, number>>;
+export type Place = DataOf<"/me/places">[number];
 
-export type RememberedPlace = Readonly<{ filmId: string; seconds: number }>;
-
-export type SavedChange = Readonly<{ filmId: string; isSaved: boolean }>;
+export type SavedChange = Readonly<{ titleId: string; isSaved: boolean }>;
 
 export type SaveButtonProps = FilmProps & Readonly<{ isLabelShown?: boolean }>;

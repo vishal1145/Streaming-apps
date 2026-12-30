@@ -1,1 +1,3 @@
-export type Category = Readonly<{ id: string; name: string; titleCount: number }>;
+import type { DataOf } from "@/core/http";
+
+export type Category = DataOf<"/admin/categories">[number];

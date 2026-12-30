@@ -54,7 +54,7 @@ Pick the **most specific** scope that fits. The one list is in `commitlint.confi
 
 **Backend apps and data** — `worker`, `scheduler`, `prisma`, `contract`, `infra`
 
-**Core (all three sides)** — `core`, `core-auth`, `core-config`, `core-database`, `core-error`, `core-http`, `core-logging`, `core-mail`, `core-navigation`, `core-network`, `core-query`, `core-queue`, `core-rbac`, `core-storage`, `core-theme`, `core-validation`
+**Core (all three sides)** — `core`, `core-auth`, `core-config`, `core-database`, `core-error`, `core-http`, `core-logging`, `core-mail`, `core-navigation`, `core-network`, `core-query`, `core-queue`, `core-rbac`, `core-store`, `core-theme`
 
 **Admin structure** — `entities`, `modules`, `layouts`
 
@@ -142,7 +142,7 @@ Long-lived: `main` (production), `develop` (integration).
 | admin module definition              | `<name>Module.ts`: routes, menu entry, icon and capability in one object           | `dashboardModule.ts`                              |
 | query results in components          | `<thing>Query`                                                                     | `titlesQuery`                                     |
 | types                                | `types/` folder per feature (and per `core/`, `shared/`, `app/` area)              | `player/types/models.ts`, `player/types/props.ts` |
-| tests                                | co-located `__tests__/*.test.ts(x)` beside the code they test, on all three sides  | `validateServerData.test.ts`                      |
+| tests                                | co-located `__tests__/*.test.ts(x)` beside the code they test, on all three sides  | `httpClient.test.ts`                              |
 | component props                      | `<Component>Props`, in `types/props.ts`                                            | `MiniPlayerProps`                                 |
 | fixed-value constants                | `SCREAMING_SNAKE_CASE` + kind suffix (`_CLASS`, `_MS`, `_PX`, `_KEY`, `_ENDPOINT`) | `STALE_AFTER_MS`                                  |
 | module-private values (not exported) | `_` prefix                                                                         | `_HEALTH_ENDPOINT`, `_send`                       |
@@ -183,11 +183,18 @@ Code should read like plain sentences. A good name makes a comment unnecessary.
 - Delete code for response shapes the backend never sends, parameters nobody passes, and exports nobody imports.
 - Before adding a helper, check whether `shared/`, `core/` or the feature that owns the data already has one.
 
+**Core (frontend and admin)**
+
+- Both apps keep the same core, in the shape of the House-Lannister frontend: `config`, `error-handling`, `http`, `network`, `query`, `store`, `theme`, `auth`. When you fix one of these files in one app, fix it in the other.
+- `core/network` alone decides whether the browser is offline or the server is down. Never read `navigator.onLine` elsewhere.
+- End a session only with `endSession("logout")` or `endSession("expired")`. Every tab follows.
+
 **Server calls (frontend and admin)**
 
-- Every request goes through `httpClient` from `@/core/http`: one Axios client, with its interceptors in `httpInterceptors.ts`. Never call `fetch` or import `axios` in a feature.
-- Name every endpoint at the top of its file in capitals: one fixed path as `const VIDEOS_ENDPOINT = "/catalog/videos";`, several as one `ENDPOINTS` object.
-- Check every reply that has a body with `validateServerData(schema, response.data)` before using it. Never cast a reply with `httpClient.get<Type>()`.
+- Every request goes through `httpClient` from `@/core/http`: one Axios client, with its interceptors in `httpInterceptors.ts`. Never call `fetch`, `axios` or `httpClient` in a feature.
+- Call the backend with `api` from `@/core/http`: `api.get("/admin/titles")`. The address, parameters, body and reply are typed from the generated contract. Never write a reply type by hand; use `DataOf<"/admin/titles">`.
+- Use the field names the backend sends. Never rename a field in the app.
+- On the backend, every route describes its reply with `dataReply`, `createdReply`, `pageReply` or `NOTHING_REPLY`, and answers with `sendData`, `sendCreated`, `sendPage` or `sendNothing` (`core/http/replies.ts`). Only fields named in the schema leave the server.
 
 **Pages (admin)**
 
@@ -255,7 +262,7 @@ shared    →  shared
 app       →  features, core, shared, contract
 features  →  features (via index.ts), core, shared, contract
 core      →  core, shared, contract
-shared    →  shared, contract
+shared    →  shared, core, contract
 contract  →  contract
 ```
 
@@ -266,12 +273,14 @@ app       →  layouts, modules, entities, core, shared
 layouts   →  core, shared
 modules   →  its own module only, entities (via index.ts), core, shared
 entities  →  entities (via index.ts), core, shared
-core      →  core
-shared    →  shared
+core      →  core, shared, contract
+shared    →  shared, core
+contract  →  contract
 ```
 
 No side imports another side's files. The viewer app and the admin console are separate apps; the
-only thing the frontend shares with the backend is the API description in `frontend/src/contract/`.
+only thing they share with the backend is the generated API types in `frontend/src/contract/` and
+`admin/src/contract/`. Never edit those by hand: run `npm --prefix backend run contract`.
 
 When you add a feature folder nothing needs registering: `features/*` is matched by pattern. When you
 add a new top-level area, add it to `boundaries/elements` in `eslint.config.mjs`.

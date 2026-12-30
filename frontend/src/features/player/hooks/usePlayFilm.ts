@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "@/core/auth";
+import { mainVideosOf } from "@/features/catalog";
 import type { Film } from "@/features/catalog";
 import { APP_ROUTES } from "@/shared/constants/appRoutes";
 import { canWatch } from "../lib/playback";
@@ -14,19 +15,21 @@ export function usePlayFilm() {
   const pathname = usePathname();
   const { status } = useSession();
   const openGate = useTitleGate((gate) => gate.open);
-  const { startFilm } = useStartFilm();
+  const { startFromLastPlace } = useStartFilm();
 
   return function playFilm(film: Film) {
-    if (!canWatch(film, status)) {
+    const [firstVideo] = mainVideosOf(film);
+    if (firstVideo === undefined || !canWatch(firstVideo, status)) {
       openGate(film);
       return;
     }
     const isOnWatchPage = pathname.startsWith(APP_ROUTES.watch(""));
     if (status === "guest" && !isOnWatchPage) {
-      startFilm(film);
+      startFromLastPlace(film);
       return;
     }
-    if (usePlayer.getState().film?.id === film.id) startFilm(film);
-    router.push(APP_ROUTES.watch(film.id));
+    const { film: loadedFilm, isPlaying } = usePlayer.getState();
+    if (loadedFilm?.id === film.id && !isPlaying) startFromLastPlace(film);
+    router.push(APP_ROUTES.watch(film.slug));
   };
 }

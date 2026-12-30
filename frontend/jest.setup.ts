@@ -9,3 +9,7 @@ if (typeof HTMLDialogElement.prototype.showModal !== "function") {
     this.dispatchEvent(new Event("close"));
   };
 }
+
+HTMLMediaElement.prototype.load = jest.fn();
+HTMLMediaElement.prototype.pause = jest.fn();
+HTMLMediaElement.prototype.play = jest.fn(() => Promise.resolve());

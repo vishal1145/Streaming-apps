@@ -1,10 +1,11 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { FilmPoster } from "@/features/catalog";
+import { categoryText, FilmPoster } from "@/features/catalog";
 import { CloseIcon } from "@/shared/components/icons/commonIcons";
 import { ButtonLink } from "@/shared/components/ui/ButtonLink";
 import { APP_ROUTES } from "@/shared/constants/appRoutes";
+import { closePlayer } from "../engine/playerControls";
 import { usePlayer } from "../store/usePlayer";
 import { PlainControl } from "./PlainControl";
 import { PlayButton } from "./PlayButton";
@@ -12,11 +13,10 @@ import { SeekBar } from "./SeekBar";
 
 export function VisitorPlayerBar() {
   const film = usePlayer((player) => player.film);
-  const isTrailer = usePlayer((player) => player.isTrailer);
-  const stop = usePlayer((player) => player.stop);
+  const isTrailer = usePlayer((player) => player.video?.kind === "TRAILER");
   const pathname = usePathname();
   if (film === null) return null;
-  const watchAddress = APP_ROUTES.watch(film.id);
+  const watchAddress = APP_ROUTES.watch(film.slug);
 
   return (
     <footer
@@ -29,7 +29,7 @@ export function VisitorPlayerBar() {
         </span>
         <div className="min-w-0">
           <b className="block truncate">{film.name}</b>
-          <span className="block text-sm text-soft">{isTrailer ? "Trailer" : film.mood}</span>
+          <span className="block text-sm text-soft">{isTrailer ? "Trailer" : categoryText(film)}</span>
         </div>
       </div>
       <div className="flex items-center gap-3.5">
@@ -44,7 +44,7 @@ export function VisitorPlayerBar() {
             Open the player
           </ButtonLink>
         )}
-        <PlainControl label="Stop and close" onClick={stop}>
+        <PlainControl label="Stop and close" onClick={closePlayer}>
           <CloseIcon />
         </PlainControl>
       </div>

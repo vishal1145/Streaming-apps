@@ -8,7 +8,7 @@ export type ErrorPageProps = Readonly<{ error: Error & { digest?: string }; rese
 
 export type SignInPageProps = Readonly<{ searchParams: Promise<Record<string, string | string[] | undefined>> }>;
 
-export type WatchPageProps = Readonly<{ params: Promise<{ filmId: string }> }>;
+export type WatchPageProps = Readonly<{ params: Promise<{ filmSlug: string }> }>;
 
 export type TopBarProps = Readonly<{ search: ReactNode }>;
 

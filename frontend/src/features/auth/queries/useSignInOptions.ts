@@ -1,17 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { httpClient } from "@/core/http";
-import { validateServerData } from "@/core/validation";
-import { SIGN_IN_OPTIONS_SCHEMA } from "../schemas/signInSchemas";
+import { api } from "@/core/http";
 import type { SignInOptions } from "../types/signIn";
 
-const _SIGN_IN_OPTIONS_ENDPOINT = "/auth/options";
 const _SIGN_IN_OPTIONS_KEY = ["sign-in-options"] as const;
 
-async function _fetchSignInOptions(): Promise<SignInOptions> {
-  const response = await httpClient.get(_SIGN_IN_OPTIONS_ENDPOINT);
-  return validateServerData(SIGN_IN_OPTIONS_SCHEMA, response.data);
+function _fetchSignInOptions(): Promise<SignInOptions> {
+  return api.get("/auth/options");
 }
 
 export function useSignInOptions() {

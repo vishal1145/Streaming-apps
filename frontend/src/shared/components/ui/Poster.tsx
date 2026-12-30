@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { NO_ARTWORK_URL } from "@/shared/constants/artwork";
 import type { PosterProps } from "@/shared/types";
 
 const _SIZES_ON_A_SHELF = "(max-width: 640px) 42vw, (max-width: 1280px) 22vw, 220px";
@@ -14,7 +15,7 @@ export function Poster({
   return (
     <div className="@container relative aspect-2/3 w-full overflow-hidden rounded-xl bg-tile text-left">
       <Image
-        src={imageUrl}
+        src={imageUrl ?? NO_ARTWORK_URL}
         alt=""
         fill
         sizes={sizes}

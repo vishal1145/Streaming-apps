@@ -1,28 +1,24 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+import type { RefObject } from "react";
 import { usePlayer } from "../store/usePlayer";
 
 const _COUNTS_AS_VISIBLE = 0.25;
 
-export function useStageVisibility() {
-  const stageRef = useRef<HTMLDivElement>(null);
-
+export function useStageVisibility(stageRef: RefObject<HTMLElement | null>): void {
   useEffect(() => {
     const stage = stageRef.current;
     if (stage === null) return undefined;
-    const { setStageVisible, setLightsOff } = usePlayer.getState();
-    setStageVisible(true);
-    const watcher = new IntersectionObserver(([entry]) => setStageVisible(entry?.isIntersecting ?? true), {
-      threshold: _COUNTS_AS_VISIBLE,
-    });
+    usePlayer.setState({ isStageVisible: true });
+    const watcher = new IntersectionObserver(
+      ([entry]) => usePlayer.setState({ isStageVisible: entry?.isIntersecting ?? true }),
+      { threshold: _COUNTS_AS_VISIBLE },
+    );
     watcher.observe(stage);
     return function leaveStage() {
       watcher.disconnect();
-      setStageVisible(false);
-      setLightsOff(false);
+      usePlayer.setState({ isStageVisible: false, isLightsOff: false });
     };
-  }, []);
-
-  return stageRef;
+  }, [stageRef]);
 }

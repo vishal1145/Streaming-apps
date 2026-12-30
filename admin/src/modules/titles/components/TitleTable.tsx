@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import { KIND_LABEL, lengthText, TitleStatusText, useTitleActions } from "@/entities/title";
-import type { Title, TitleStatus } from "@/entities/title";
+import { categoryText, KIND_LABEL, lengthText, TitleStatusText, useTitleActions } from "@/entities/title";
+import type { Title } from "@/entities/title";
 import { DataTable } from "@/shared/components/data/DataTable";
 import { Pager } from "@/shared/components/data/Pager";
 import { Button } from "@/shared/components/ui/Button";
@@ -23,9 +23,9 @@ const _COLUMNS: TableColumn<Title>[] = [
     renderCell: (title) => (
       <Link to={titlePath(title.id)} className="block rounded-md focus-visible:outline-2 focus-visible:outline-accent">
         <ThumbnailText
-          imageUrl={title.artworkUrl}
+          imageUrl={title.backdropUrl}
           heading={title.name}
-          note={`${title.category} · ${title.language} · ${lengthText(title)}`}
+          note={`${categoryText(title)} · ${title.language} · ${lengthText(title)}`}
         />
       </Link>
     ),
@@ -48,7 +48,7 @@ export function TitleTable({ titles }: TitleListProps) {
   const selection = useRowSelection<string>();
   const { update } = useTitleActions();
 
-  async function changeSelected(status: TitleStatus, doneWord: string) {
+  async function changeSelected(status: "PUBLISHED" | "ARCHIVED", doneWord: string) {
     const changing = titles.filter(
       (title) => selection.selectedIds.has(title.id) && (status !== "PUBLISHED" || title.videoCount > 0),
     );

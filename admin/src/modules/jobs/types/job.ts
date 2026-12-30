@@ -1,18 +1,12 @@
-export type JobStatus = "WAITING" | "RUNNING" | "DONE" | "FAILED";
+import type { DataOf } from "@/core/http";
 
-export type Job = Readonly<{
-  id: string;
-  videoName: string;
-  step: string;
-  status: JobStatus;
-  percent: number;
-  workerName: string | null;
-  tookSeconds: number | null;
-  tryCount: number;
-  problem: string | null;
-}>;
+export type JobBoard = DataOf<"/admin/jobs">;
 
-export type Worker = Readonly<{ name: string; busyPercent: number; task: string | null }>;
+export type Job = JobBoard["jobs"][number];
+
+export type JobStatus = Job["status"];
+
+export type Worker = JobBoard["workers"][number];
 
 export type WorkerCardProps = Readonly<{ worker: Worker }>;
 

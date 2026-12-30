@@ -10,8 +10,8 @@ model Video {
   needsAccount    Boolean     @default(true) @map("needs_account")
   createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz
 
-  title         Title           @relation(fields: [titleId], references: [id], onDelete: Cascade)
-  season        Season?         @relation(fields: [seasonId], references: [id], onDelete: SetNull)
+  title         Title            @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  season        Season?          @relation(fields: [seasonId], references: [id], onDelete: SetNull)
   renditions    VideoRendition[]
   subtitles     Subtitle[]
   scenes        Scene[]

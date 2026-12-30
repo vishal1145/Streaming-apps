@@ -1,3 +1,3 @@
 export { createCacheKeys } from "./createCacheKeys";
-export { createQueryClient } from "./createQueryClient";
+export { queryClient } from "./queryClient";
 export type { CacheFilters } from "./types/cacheKeys";

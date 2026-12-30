@@ -1,1 +1,1 @@
-export type Theme = "dark" | "white";
+export type ThemeName = "light" | "dark";

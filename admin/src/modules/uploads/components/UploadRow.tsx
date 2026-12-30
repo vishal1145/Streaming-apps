@@ -1,4 +1,4 @@
-import { isFinished, PauseUploadButton, progressText, StepLane, useUploadActions } from "@/entities/upload";
+import { isFinished, PauseUploadButton, progressText, StepLane, uploadName, useUploadActions } from "@/entities/upload";
 import type { Upload } from "@/entities/upload";
 import { CloseIcon } from "@/shared/components/icons/commonIcons";
 import { Button } from "@/shared/components/ui/Button";
@@ -20,13 +20,13 @@ export function UploadRow({ upload }: UploadRowProps) {
 
   return (
     <article
-      aria-label={upload.titleName}
+      aria-label={uploadName(upload)}
       className="grid items-center gap-x-4.5 gap-y-2 rounded-xl px-2.5 py-3 hover:bg-tile lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)_13rem]"
     >
       <ThumbnailText
-        imageUrl={upload.artworkUrl}
+        imageUrl={upload.backdropUrl}
         size="md"
-        heading={upload.titleName}
+        heading={uploadName(upload)}
         note={`${upload.fileName} · ${formatBytes(upload.sizeBytes)}`}
       />
       <StepLane upload={upload} />

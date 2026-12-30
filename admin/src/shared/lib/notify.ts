@@ -1,6 +1,7 @@
 import { toast } from "sonner";
+import { toAppError } from "@/core/error-handling";
+import { connectivityMessages, getStatus } from "@/core/network";
 import type { NotifyOptions } from "@/shared/types";
-import { readErrorMessage } from "./readErrorMessage";
 
 function _toastOptions(options?: NotifyOptions) {
   if (!options) return undefined;
@@ -17,7 +18,11 @@ export const notify = {
   info(message: string, options?: NotifyOptions) {
     toast(message, _toastOptions(options));
   },
-  fromError(error: unknown, fallback?: string) {
-    toast.error(readErrorMessage(error, fallback));
+  fromError(error: unknown) {
+    const appError = toAppError(error);
+    const status = appError.kind === "network" ? getStatus() : "online";
+    if (status === "offline") toast.error(connectivityMessages.actionNotSent);
+    else if (status === "serverDown") toast.error(connectivityMessages.outcomeUnknown);
+    else toast.error(appError.message);
   },
 };

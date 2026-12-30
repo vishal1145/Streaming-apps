@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { isFreeToWatch } from "@/features/catalog";
 import type { FilmKind } from "@/features/catalog";
 import { Chip } from "@/shared/components/ui/Chip";
 import type { VisitorFilter } from "../types/home";
@@ -41,11 +40,7 @@ export function VisitorHome({ films }: FilmListProps) {
         )}
       </div>
       {language === null && kind === "ALL" ? (
-        <VisitorShelves
-          films={films}
-          onChooseLanguage={(chosen) => setFilter({ kind: "ALL", language: chosen })}
-          shorts={films.filter(isFreeToWatch)}
-        />
+        <VisitorShelves films={films} onChooseLanguage={(chosen) => setFilter({ kind: "ALL", language: chosen })} />
       ) : (
         <section aria-label={heading}>
           <SectionHeading

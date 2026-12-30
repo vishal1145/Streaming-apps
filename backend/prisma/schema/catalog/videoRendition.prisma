@@ -1,13 +1,18 @@
 model VideoRendition {
-  id           String @id @default(uuid(7)) @db.Uuid
-  videoId      String @map("video_id") @db.Uuid
-  heightPixels Int    @map("height_pixels")
-  bitrateKbps  Int    @map("bitrate_kbps")
-  playlistPath String @map("playlist_path")
-  sizeBytes    BigInt @map("size_bytes")
+  id              String @id @default(uuid(7)) @db.Uuid
+  videoId         String @map("video_id") @db.Uuid
+  qualityPixels   Int    @map("quality_pixels")
+  widthPixels     Int    @map("width_pixels")
+  heightPixels    Int    @map("height_pixels")
+  bitrateKbps     Int    @map("bitrate_kbps")
+  averageKbps     Int    @map("average_kbps")
+  framesPerSecond Float  @map("frames_per_second")
+  codecs          String
+  playlistPath    String @map("playlist_path")
+  sizeBytes       BigInt @map("size_bytes")
 
   video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
 
-  @@unique([videoId, heightPixels])
+  @@unique([videoId, qualityPixels])
   @@map("video_renditions")
 }

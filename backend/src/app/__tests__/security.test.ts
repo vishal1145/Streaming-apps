@@ -56,7 +56,7 @@ describe("who may call what", () => {
     const reply = await (await startServer()).inject({ method: "GET", url: "/probe/signed-in" });
 
     expect(reply.statusCode).toBe(401);
-    expect(reply.json()).toMatchObject({ code: "SIGN_IN_REQUIRED", kind: "authentication" });
+    expect(reply.json().error).toMatchObject({ code: "SIGN_IN_REQUIRED", kind: "authentication" });
   });
 
   it("knows the caller from a signed session cookie", async () => {
@@ -91,7 +91,7 @@ describe("who may call what", () => {
     const asAdmin = await server.inject({ method: "GET", url: "/probe/admin", cookies: sessionCookie("admin-token") });
 
     expect(asViewer.statusCode).toBe(403);
-    expect(asViewer.json()).toMatchObject({ kind: "authorization" });
+    expect(asViewer.json().error).toMatchObject({ kind: "authorization" });
     expect(asAdmin.statusCode).toBe(200);
   });
 
@@ -118,14 +118,14 @@ describe("what a failed request says", () => {
     const reply = await (await startServer()).inject({ method: "GET", url: "/nowhere" });
 
     expect(reply.statusCode).toBe(404);
-    expect(reply.json()).toMatchObject({ kind: "notFound", requestId: expect.any(String) });
+    expect(reply.json().error).toMatchObject({ kind: "notFound", requestId: expect.any(String) });
   });
 
   it("passes on a problem the app raised on purpose", async () => {
     const reply = await (await startServer()).inject({ method: "GET", url: "/probe/known-problem" });
 
     expect(reply.statusCode).toBe(409);
-    expect(reply.json()).toMatchObject({
+    expect(reply.json().error).toMatchObject({
       code: "ALREADY_EXISTS",
       kind: "conflict",
       message: "That name already exists.",
@@ -137,7 +137,7 @@ describe("what a failed request says", () => {
 
     expect(reply.statusCode).toBe(500);
     expect(reply.body).not.toContain("hunter2");
-    expect(reply.json()).toMatchObject({ code: "INTERNAL_ERROR", kind: "internal" });
+    expect(reply.json().error).toMatchObject({ code: "INTERNAL_ERROR", kind: "internal" });
   });
 });
 

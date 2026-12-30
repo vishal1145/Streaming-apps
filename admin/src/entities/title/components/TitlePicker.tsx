@@ -1,7 +1,7 @@
 import { QueryStateView } from "@/shared/components/feedback/QueryStateView";
 import { Dialog } from "@/shared/components/overlay/Dialog";
 import { ThumbnailText } from "@/shared/components/ui/ThumbnailText";
-import { KIND_LABEL } from "../lib/titleTexts";
+import { categoryText, KIND_LABEL } from "../lib/titleTexts";
 import { useTitles } from "../queries/useTitles";
 import type { TitlePickerProps } from "../types/props";
 
@@ -24,9 +24,9 @@ export function TitlePicker({ isOpen, heading, hiddenIds, onPick, onClose }: Tit
                     className="w-full cursor-pointer rounded-lg p-1.5 text-left hover:bg-tile focus-visible:outline-2 focus-visible:outline-accent"
                   >
                     <ThumbnailText
-                      imageUrl={title.artworkUrl}
+                      imageUrl={title.backdropUrl}
                       heading={title.name}
-                      note={`${KIND_LABEL[title.kind]} · ${title.category}`}
+                      note={`${KIND_LABEL[title.kind]} · ${categoryText(title)}`}
                     />
                   </button>
                 </li>

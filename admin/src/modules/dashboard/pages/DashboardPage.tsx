@@ -8,12 +8,13 @@ import { ThisMonth } from "../components/ThisMonth";
 import { TodayHeadline } from "../components/TodayHeadline";
 import { TopTitles } from "../components/TopTitles";
 import { WatchingNow } from "../components/WatchingNow";
-import { useTodaySummary, useWatchingNow } from "../queries/useDashboard";
+import { useRecentChanges, useTodaySummary, useWatchingNow } from "../queries/useDashboard";
 
 const _HOUR_LABELS = ["24 hours ago", "18", "12", "6", "This hour"];
 
 export function DashboardPage() {
   const summaryQuery = useTodaySummary();
+  const recentChangesQuery = useRecentChanges();
   const watchingNowQuery = useWatchingNow();
 
   return (
@@ -22,9 +23,7 @@ export function DashboardPage() {
       side={
         <>
           <QueryStateView query={watchingNowQuery}>{(titles) => <WatchingNow titles={titles} />}</QueryStateView>
-          <QueryStateView query={summaryQuery}>
-            {(summary) => <RecentChanges changes={summary.recentChanges} />}
-          </QueryStateView>
+          <QueryStateView query={recentChangesQuery}>{(changes) => <RecentChanges changes={changes} />}</QueryStateView>
         </>
       }
     >

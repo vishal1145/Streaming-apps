@@ -1,10 +1,13 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { answerWithSampleApi } from "@test/sampleApi";
 import { renderWithProviders } from "@test/renderWithProviders";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { CategoriesPage } from "../pages/CategoriesPage";
 
 describe("CategoriesPage", () => {
+  beforeEach(answerWithSampleApi);
+
   it("adds an empty category and deletes it again", async () => {
     renderWithProviders(<CategoriesPage />);
     await userEvent.type(await screen.findByRole("textbox", { name: "New category" }), "Documentary");

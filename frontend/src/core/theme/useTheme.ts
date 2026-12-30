@@ -1,29 +1,16 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { readSavedTheme, saveAndApplyTheme } from "./savedTheme";
-import type { Theme } from "./types/theme";
-
-const _listeners = new Set<() => void>();
-
-function _subscribe(listener: () => void): () => void {
-  _listeners.add(listener);
-  return function unsubscribe() {
-    _listeners.delete(listener);
-  };
-}
-
-function _themeOnServer(): Theme {
-  return "dark";
-}
+import { useWorkspaceStore } from "@/core/store/workspaceStore";
+import { writeStoredTheme } from "./themeStorage";
 
 export function useTheme() {
-  const theme = useSyncExternalStore(_subscribe, readSavedTheme, _themeOnServer);
+  const { theme, changeTheme } = useWorkspaceStore();
 
-  function toggleTheme() {
-    saveAndApplyTheme(theme === "white" ? "dark" : "white");
-    for (const listener of _listeners) listener();
+  function toggle() {
+    const next = theme === "dark" ? "light" : "dark";
+    changeTheme(next);
+    writeStoredTheme(next);
   }
 
-  return { theme, isWhite: theme === "white", toggleTheme };
+  return { theme, toggle };
 }

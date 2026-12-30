@@ -1,21 +1,21 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { answerRequests, requestMock, replyWith, requestsTo } from "@/test/fakeServer";
+import { answerRequests, refuseWith, replyWith, replyWithData, requestMock, requestsTo } from "@/test/fakeServer";
 import { renderAsGuest, TEST_VIEWER } from "@/test/renderWithSession";
 import { RequireGuest } from "../components/RequireGuest";
 import { SignInScreen } from "../components/SignInScreen";
 
 const SEND_CODE_PATH = "/auth/email/request-code";
 const VERIFY_CODE_PATH = "/auth/email/verify-code";
-const WRONG_CODE_REPLY = replyWith(401, { code: "AUTH_CODE_NOT_VALID", message: "That code is not right." });
+const WRONG_CODE_REPLY = refuseWith(401, "That code is not right.");
 const replace = jest.fn();
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 
 function answerSignIn(replyByPath: Parameters<typeof answerRequests>[0] = {}) {
   answerRequests({
-    "/auth/options": replyWith(200, { googleSignIn: false }),
+    "/auth/options": replyWithData({ googleSignIn: false, emailSignIn: true }),
     [SEND_CODE_PATH]: replyWith(204),
-    [VERIFY_CODE_PATH]: replyWith(200, { user: TEST_VIEWER }),
+    [VERIFY_CODE_PATH]: replyWithData(TEST_VIEWER),
     ...replyByPath,
   });
 }
@@ -66,7 +66,7 @@ describe("signing in with a mailed code", () => {
   });
 
   it("says why when the code could not be mailed", async () => {
-    answerSignIn({ [SEND_CODE_PATH]: replyWith(429, { message: "Too many tries. Wait a minute." }) });
+    answerSignIn({ [SEND_CODE_PATH]: refuseWith(429, "Too many tries. Wait a minute.") });
     renderSignIn();
     typeEmail("viewer@example.com");
 
@@ -121,7 +121,7 @@ describe("signing in with a mailed code", () => {
 
 describe("signing in with Google", () => {
   it("is offered only when the server says it is set up", async () => {
-    answerSignIn({ "/auth/options": replyWith(200, { googleSignIn: true }) });
+    answerSignIn({ "/auth/options": replyWithData({ googleSignIn: true, emailSignIn: true }) });
     renderSignIn();
 
     const link = await screen.findByRole("link", { name: "Continue with Google" });

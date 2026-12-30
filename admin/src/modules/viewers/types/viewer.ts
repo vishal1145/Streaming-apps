@@ -1,11 +1,7 @@
-export type Viewer = Readonly<{
-  id: string;
-  name: string;
-  email: string;
-  signsInWith: "Google" | "Email code";
-  country: string;
-  joinedAt: string;
-  lastSeenAt: string;
-  watchHours: number;
-  isBlocked: boolean;
-}>;
+import type { PageOf } from "@/core/http";
+
+export type ViewerPage = PageOf<"/admin/viewers">;
+
+export type Viewer = ViewerPage["data"][number];
+
+export type ViewerSearch = Readonly<{ search: string; page: number }>;

@@ -1,7 +1,3 @@
-export type HomeRow = Readonly<{
-  id: string;
-  name: string;
-  isVisible: boolean;
-  isFeatured: boolean;
-  titleIds: readonly string[];
-}>;
+import type { DataOf } from "@/core/http";
+
+export type HomeRow = DataOf<"/admin/home-rows">[number];

@@ -1,6 +1,7 @@
 import { Section } from "@/shared/components/layout/Section";
 import { Ruler } from "@/shared/components/ui/Ruler";
 import { formatWhole } from "@/shared/lib/countText";
+import { formatBytes } from "@/shared/lib/formatters";
 import type { MonthFigureProps, SummaryProps } from "../types/props";
 
 const _FULL_PERCENT = 100;
@@ -32,9 +33,9 @@ export function ThisMonth({ summary }: SummaryProps) {
       />
       <_MonthFigure
         label="Disk used"
-        figure={`${summary.usedTerabytes} TB`}
-        note={`of ${summary.totalTerabytes} TB disk used`}
-        percent={(summary.usedTerabytes / summary.totalTerabytes) * _FULL_PERCENT}
+        figure={formatBytes(summary.usedBytes)}
+        note={`of ${formatBytes(summary.totalBytes)} disk used`}
+        percent={(summary.usedBytes / summary.totalBytes) * _FULL_PERCENT}
         hint="Uploads pause when less than 15% is free."
       />
     </Section>

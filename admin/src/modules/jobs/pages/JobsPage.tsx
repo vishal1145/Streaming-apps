@@ -1,3 +1,4 @@
+import { STEP_TEXT } from "@/entities/upload";
 import { DataTable } from "@/shared/components/data/DataTable";
 import { QueryStateView } from "@/shared/components/feedback/QueryStateView";
 import { PageColumns } from "@/shared/components/layout/PageColumns";
@@ -8,11 +9,11 @@ import { formatDuration } from "@/shared/lib/formatters";
 import type { StatusTone, TableColumn } from "@/shared/types";
 import { RetryButton } from "../components/RetryButton";
 import { WorkerCard } from "../components/WorkerCard";
-import { useJobs, useWorkers } from "../queries/useJobs";
+import { useJobBoard } from "../queries/useJobs";
 import type { Job, JobStatus } from "../types/job";
 
 const _LOOK_BY_STATUS: Record<JobStatus, { text: string; tone: StatusTone }> = {
-  WAITING: { text: "Waiting", tone: "plain" },
+  QUEUED: { text: "Waiting", tone: "plain" },
   RUNNING: { text: "Running", tone: "busy" },
   DONE: { text: "Done", tone: "ok" },
   FAILED: { text: "Failed", tone: "bad" },
@@ -23,7 +24,7 @@ const _COLUMNS: TableColumn<Job>[] = [
     key: "job",
     header: "Job",
     isHiddenOnPhone: true,
-    renderCell: (job) => <span className="font-mono text-sm">{job.id}</span>,
+    renderCell: (job) => <span className="font-mono text-sm">{job.id.slice(-6)}</span>,
   },
   {
     key: "video",
@@ -35,14 +36,18 @@ const _COLUMNS: TableColumn<Job>[] = [
       </>
     ),
   },
-  { key: "step", header: "Step", renderCell: (job) => <span className="font-mono text-sm">{job.step}</span> },
+  {
+    key: "step",
+    header: "Step",
+    renderCell: (job) => <span className="font-mono text-sm">{STEP_TEXT[job.currentStep]}</span>,
+  },
   {
     key: "status",
     header: "Status",
     renderCell: (job) => (
       <span className="flex items-baseline gap-2">
         <StatusText {..._LOOK_BY_STATUS[job.status]} />
-        {job.status === "RUNNING" ? <span className="font-mono text-sm text-soft">{job.percent}%</span> : null}
+        {job.status === "RUNNING" ? <span className="font-mono text-sm text-soft">{job.progressPercent}%</span> : null}
       </span>
     ),
   },
@@ -53,34 +58,36 @@ const _COLUMNS: TableColumn<Job>[] = [
     isHiddenOnPhone: true,
     renderCell: (job) => (job.tookSeconds === null ? "Not started" : formatDuration(job.tookSeconds)),
   },
-  { key: "tries", header: "Tries", isHiddenOnPhone: true, isNumeric: true, renderCell: (job) => job.tryCount },
+  { key: "tries", header: "Tries", isHiddenOnPhone: true, isNumeric: true, renderCell: (job) => job.attempts },
   { key: "action", header: "", isNumeric: true, renderCell: (job) => <RetryButton job={job} /> },
 ];
 
 export function JobsPage() {
-  const jobsQuery = useJobs();
-  const workersQuery = useWorkers();
+  const jobBoardQuery = useJobBoard();
 
   return (
     <PageColumns>
       <PageHeader
         title="Jobs"
-        description="Each quality of each video is one job. A job that fails is tried three times before it stops here."
+        description="Each video is one job, made one quality at a time. A job that fails is tried three times before it stops here."
       />
-      <QueryStateView query={workersQuery}>
-        {(workers) => (
-          <ul className="grid gap-x-14 gap-y-6 lg:grid-cols-2">
-            {workers.map((worker) => (
-              <WorkerCard key={worker.name} worker={worker} />
-            ))}
-          </ul>
+      <QueryStateView query={jobBoardQuery}>
+        {({ jobs, workers }) => (
+          <>
+            {workers.length === 0 ? (
+              <p className="font-semibold text-bad">No worker is running, so nothing is being converted.</p>
+            ) : null}
+            <ul className="grid gap-x-14 gap-y-6 lg:grid-cols-2">
+              {workers.map((worker) => (
+                <WorkerCard key={worker.name} worker={worker} />
+              ))}
+            </ul>
+            <Section title="Recent jobs" note="Newest first">
+              <DataTable caption="Recent jobs" columns={_COLUMNS} rows={jobs} readRowId={(job) => job.id} />
+            </Section>
+          </>
         )}
       </QueryStateView>
-      <Section title="Recent jobs" note="Newest first">
-        <QueryStateView query={jobsQuery}>
-          {(jobs) => <DataTable caption="Recent jobs" columns={_COLUMNS} rows={jobs} readRowId={(job) => job.id} />}
-        </QueryStateView>
-      </Section>
     </PageColumns>
   );
 }

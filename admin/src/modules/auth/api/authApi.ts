@@ -1,15 +1,11 @@
-import { AUTH_ENDPOINTS } from "@/core/auth";
 import type { SignedInUser } from "@/core/auth";
-import { httpClient } from "@/core/http";
-import { validateServerData } from "@/core/validation";
-import { VERIFY_REPLY_SCHEMA } from "../schemas/signInSchemas";
+import { api } from "@/core/http";
 import type { SignInCode } from "../types";
 
-export async function requestSignInCode(email: string): Promise<void> {
-  await httpClient.post(AUTH_ENDPOINTS.requestCode, { email });
+export function requestSignInCode(email: string): Promise<void> {
+  return api.post("/auth/email/request-code", { body: { email } });
 }
 
-export async function verifySignInCode(signInCode: SignInCode): Promise<SignedInUser> {
-  const response = await httpClient.post(AUTH_ENDPOINTS.verifyCode, signInCode);
-  return validateServerData(VERIFY_REPLY_SCHEMA, response.data).user;
+export function verifySignInCode(signInCode: SignInCode): Promise<SignedInUser> {
+  return api.post("/auth/email/verify-code", { body: signInCode });
 }

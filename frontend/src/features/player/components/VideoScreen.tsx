@@ -3,29 +3,29 @@
 import { PauseIcon, PlayIcon } from "@/shared/components/icons/commonIcons";
 import { Still } from "@/shared/components/ui/Still";
 import { classNames } from "@/shared/lib/classNames";
+import { useVideoSlot } from "../hooks/useVideoSlot";
 import { sceneAt } from "../lib/playback";
 import { usePlayer } from "../store/usePlayer";
 import type { VideoScreenProps } from "../types/props";
-import { Caption } from "./Caption";
-import { SkipIntroButton } from "./SkipIntroButton";
+import { StreamStatus } from "./StreamStatus";
 
-export function VideoScreen({ film, tapLabel, onTap, corner, isCompact = false, className, ref }: VideoScreenProps) {
+export function VideoScreen({ film, place, tapLabel, onTap, corner, className, ref }: VideoScreenProps) {
+  const slotRef = useVideoSlot(place);
   const isPlaying = usePlayer((player) => player.isPlaying);
-  const isTrailer = usePlayer((player) => player.isTrailer);
-  const scene = usePlayer((player) => sceneAt(film, player.seconds));
+  const hasPicture = usePlayer((player) => player.hasPicture);
+  const isTrailer = usePlayer((player) => player.video?.kind === "TRAILER");
+  const sceneName = usePlayer((player) => sceneAt(player.scenes, player.seconds)?.name);
+  const label = isTrailer ? "Trailer" : sceneName;
+  const isCompact = place === "mini";
 
   return (
     <div ref={ref} className={classNames("group/video relative overflow-hidden bg-black text-white", className)}>
-      <div className="absolute inset-0">
-        <Still
-          imageUrl={film.artworkUrl}
-          description={film.artworkDescription}
-          sizes="100vw"
-          isDrifting={isPlaying}
-          crop={scene?.crop}
-          frame="h-full"
-        />
-      </div>
+      {hasPicture ? null : (
+        <div className="absolute inset-0">
+          <Still imageUrl={film.backdropUrl} description={`Artwork of ${film.name}`} sizes="100vw" frame="h-full" />
+        </div>
+      )}
+      <div ref={slotRef} className="absolute inset-0" />
       <button
         type="button"
         aria-label={tapLabel}
@@ -42,15 +42,12 @@ export function VideoScreen({ film, tapLabel, onTap, corner, isCompact = false, 
       >
         {isPlaying ? <PauseIcon className="size-7" /> : <PlayIcon className="size-7" />}
       </span>
-      <Caption film={film} isCompact={isCompact} />
-      {isCompact ? null : (
-        <>
-          <span className="pointer-events-none absolute top-3.5 left-3.5 rounded-md bg-black/60 px-2.5 py-1 text-sm font-semibold">
-            {isTrailer ? "Trailer" : scene?.name}
-          </span>
-          <SkipIntroButton film={film} />
-        </>
+      {isCompact || !label ? null : (
+        <span className="pointer-events-none absolute top-3.5 left-3.5 rounded-md bg-black/60 px-2.5 py-1 text-sm font-semibold">
+          {label}
+        </span>
       )}
+      <StreamStatus />
       <div className="absolute top-3.5 right-3.5 flex gap-2">{corner}</div>
     </div>
   );

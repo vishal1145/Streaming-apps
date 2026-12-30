@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { CloseIcon } from "@/shared/components/icons/commonIcons";
 import { APP_ROUTES } from "@/shared/constants/appRoutes";
+import { hideMiniScreen } from "../engine/playerControls";
+import { activePlace } from "../lib/playback";
 import { usePlayer } from "../store/usePlayer";
 import { VideoScreen } from "./VideoScreen";
 
@@ -12,16 +14,9 @@ const _CORNER_BUTTON_CLASS =
 export function MiniScreen() {
   const router = useRouter();
   const film = usePlayer((player) => player.film);
-  const isWanted = usePlayer((player) => player.hasStarted && !player.isStageVisible && !player.isBigScreen);
+  const isWanted = usePlayer((player) => activePlace(player) === "mini");
   if (film === null || !isWanted) return null;
-
-  function openVideo() {
-    if (film) router.push(APP_ROUTES.watch(film.id));
-  }
-
-  function closeMiniScreen() {
-    usePlayer.setState({ hasStarted: false, isPlaying: false });
-  }
+  const watchAddress = APP_ROUTES.watch(film.slug);
 
   return (
     <section
@@ -30,19 +25,23 @@ export function MiniScreen() {
     >
       <VideoScreen
         film={film}
-        isCompact
+        place="mini"
         tapLabel="Open the video"
-        onTap={openVideo}
+        onTap={() => router.push(watchAddress)}
         className="aspect-video"
         corner={
           <>
-            <button type="button" onClick={openVideo} className={`${_CORNER_BUTTON_CLASS} max-sm:hidden`}>
+            <button
+              type="button"
+              onClick={() => router.push(watchAddress)}
+              className={`${_CORNER_BUTTON_CLASS} max-sm:hidden`}
+            >
               Expand
             </button>
             <button
               type="button"
               aria-label="Close the mini screen"
-              onClick={closeMiniScreen}
+              onClick={hideMiniScreen}
               className={_CORNER_BUTTON_CLASS}
             >
               <CloseIcon className="size-4" />

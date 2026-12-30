@@ -9,7 +9,7 @@ const _FILMS_SHOWN = 5;
 
 export function MoreLikeThis({ film, films }: FilmAndQueueProps) {
   const sameMoodFirst = filmsAfter(films, film, films.length).toSorted(
-    (first, second) => Number(second.mood === film.mood) - Number(first.mood === film.mood),
+    (first, second) => Number(second.category === film.category) - Number(first.category === film.category),
   );
 
   return (

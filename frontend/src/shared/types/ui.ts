@@ -35,7 +35,7 @@ export type ProgressLineProps = Readonly<{ percent: number; className?: string }
 
 export type PosterProps = Readonly<{
   title: string;
-  imageUrl: string;
+  imageUrl: string | null;
   label?: string;
   focusPercent?: number;
   sizes?: string;
@@ -44,7 +44,7 @@ export type PosterProps = Readonly<{
 export type Crop = Readonly<{ left: number; top: number; zoom: number }>;
 
 export type StillProps = Readonly<{
-  imageUrl: string;
+  imageUrl: string | null;
   description?: string;
   sizes?: string;
   isDrifting?: boolean;

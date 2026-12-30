@@ -5,15 +5,16 @@ import { classNames } from "@/shared/lib/classNames";
 import type { IconProps } from "@/shared/types";
 
 export function ThemeButton({ className }: IconProps) {
-  const theme = useTheme();
+  const { theme, toggle } = useTheme();
+  const isDark = theme === "dark";
 
   return (
     <IconButton
-      label={theme.isDark ? "Switch to white theme" : "Switch to dark theme"}
+      label={isDark ? "Switch to white theme" : "Switch to dark theme"}
       className={classNames("bg-transparent hover:bg-tile", className)}
-      onClick={theme.toggleTheme}
+      onClick={toggle}
     >
-      {theme.isDark ? <SunIcon /> : <MoonIcon />}
+      {isDark ? <SunIcon /> : <MoonIcon />}
     </IconButton>
   );
 }

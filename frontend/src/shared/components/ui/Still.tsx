@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { NO_ARTWORK_URL } from "@/shared/constants/artwork";
 import { classNames } from "@/shared/lib/classNames";
 import type { StillProps } from "@/shared/types";
 
@@ -17,7 +18,7 @@ export function Still({
     <span className={classNames("relative block overflow-hidden bg-black", frame, className)}>
       <span className={classNames("drift absolute inset-0", isDrifting && "drift-on")}>
         <Image
-          src={imageUrl}
+          src={imageUrl ?? NO_ARTWORK_URL}
           alt={description}
           fill
           sizes={sizes}

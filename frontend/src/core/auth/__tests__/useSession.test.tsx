@@ -1,9 +1,15 @@
-import { QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { act, render, screen } from "@testing-library/react";
-import { forgetViewer, rememberViewer, useSession } from "@/core/auth";
-import { httpClient } from "@/core/http";
-import { createQueryClient } from "@/core/query";
-import { answerRequests, requestMock, leaveRequestsUnanswered, replyWith } from "@/test/fakeServer";
+import { useQuery } from "@tanstack/react-query";
+import { act, screen } from "@testing-library/react";
+import { forgetViewer, useSession } from "@/core/auth";
+import { httpClient } from "@/core/http/httpClient";
+import {
+  answerRequests,
+  leaveRequestsUnanswered,
+  refuseWith,
+  replyWith,
+  replyWithData,
+  requestMock,
+} from "@/test/fakeServer";
 import { renderAsViewer, renderWhileChecking, TEST_VIEWER } from "@/test/renderWithSession";
 
 function SessionProbe() {
@@ -29,7 +35,7 @@ describe("useSession", () => {
   });
 
   it("knows the viewer the server names", async () => {
-    answerRequests({ "/auth/session": replyWith(200, { user: TEST_VIEWER }) });
+    answerRequests({ "/auth/session": replyWithData(TEST_VIEWER) });
     renderWhileChecking(<SessionProbe />);
 
     expect(await screen.findByText("signedIn: Chandan Kumar")).toBeInTheDocument();
@@ -37,7 +43,7 @@ describe("useSession", () => {
   });
 
   it("treats nobody signed in as a guest", async () => {
-    answerRequests({ "/auth/session": replyWith(200, { user: null }) });
+    answerRequests({ "/auth/session": replyWithData(null) });
     renderWhileChecking(<SessionProbe />);
 
     expect(await screen.findByText("guest")).toBeInTheDocument();
@@ -66,24 +72,22 @@ describe("useSession", () => {
 
     void queryClient.refetchQueries();
     forgetViewer(queryClient);
-    finishOldAnswer(replyWith(200, { user: TEST_VIEWER }));
+    finishOldAnswer(replyWithData(TEST_VIEWER));
     await letPendingWorkFinish();
 
     expect(screen.getByText("guest")).toBeInTheDocument();
   });
 });
 
-describe("createQueryClient", () => {
+describe("session end", () => {
   it("forgets the viewer as soon as any request says nobody is signed in", async () => {
-    answerRequests({ "/my-list": replyWith(401, { code: "SIGN_IN_REQUIRED", message: "Please sign in." }) });
-    const queryClient = createQueryClient();
-    rememberViewer(queryClient, TEST_VIEWER);
+    answerRequests({ "/my-list": refuseWith(401, "Please sign in.") });
 
-    render(
-      <QueryClientProvider client={queryClient}>
+    renderAsViewer(
+      <>
         <SessionProbe />
         <PrivateShelf />
-      </QueryClientProvider>,
+      </>,
     );
 
     expect(await screen.findByText("guest")).toBeInTheDocument();

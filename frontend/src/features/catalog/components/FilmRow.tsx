@@ -14,7 +14,7 @@ export function FilmRow({ film, note, shape = "still", onOpen, children }: FilmR
           <FilmPoster film={film} sizes="40px" />
         </span>
       ) : (
-        <Still imageUrl={film.artworkUrl} sizes="112px" className="w-28 shrink-0 rounded-md" />
+        <Still imageUrl={film.backdropUrl} sizes="112px" className="w-28 shrink-0 rounded-md" />
       )}
       <span className="min-w-0 flex-1">
         <b className="block truncate leading-tight">{film.name}</b>

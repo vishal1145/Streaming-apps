@@ -7,13 +7,19 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
+import * as zod from "zod";
 import { env } from "@/core/config";
 import { sendErrorReply, sendUnknownAddressReply } from "@/core/error-handling";
 import { logger } from "@/core/logging";
+import { ERROR_REPLY_SCHEMA } from "./schemas";
 import type { ApiServer } from "./types/server";
 
 const _LARGEST_JSON_BODY_BYTES = 1_048_576;
-const _API_DESCRIPTION = { info: { title: "Kissa Originals API", version: "0.1.0" } };
+const _API_DESCRIPTION = {
+  openapi: "3.1.0",
+  info: { title: "Kissa Originals API", version: "0.1.0" },
+  components: { schemas: { ErrorReply: zod.toJSONSchema(ERROR_REPLY_SCHEMA) as Record<string, unknown> } },
+};
 const _STOP_SIGNALS = ["SIGINT", "SIGTERM"] as const;
 
 export function createServer(): ApiServer {

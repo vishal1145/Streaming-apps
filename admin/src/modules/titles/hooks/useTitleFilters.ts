@@ -9,7 +9,9 @@ export function useTitleFilters() {
 
   function matches(title: Title): boolean {
     const needle = searchText.trim().toLowerCase();
-    const hasText = [title.name, title.category, title.language].some((text) => text.toLowerCase().includes(needle));
+    const hasText = [title.name, title.category ?? "", title.language].some((text) =>
+      text.toLowerCase().includes(needle),
+    );
     const hasKind = kind === "ALL" || title.kind === kind;
     const hasStatus = status === "ALL" || title.status === status;
     return hasText && hasKind && hasStatus;

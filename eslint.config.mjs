@@ -49,10 +49,10 @@ const PRIVATE_NAMES_START_WITH_UNDERSCORE = [
   },
 ];
 
-const REPLIES_ARE_VALIDATED_NOT_CAST = [
+const CALLS_GO_THROUGH_THE_TYPED_API = [
   {
-    selector: "CallExpression[callee.object.name='httpClient'][typeArguments]",
-    message: "Do not cast a reply. Check it with validateServerData(schema, response.data).",
+    selector: "ImportDeclaration[source.value=/core\\/http/] > ImportSpecifier[imported.name='httpClient']",
+    message: "Call the backend with `api` from @/core/http, so the address and the reply are typed.",
   },
 ];
 
@@ -144,7 +144,7 @@ const eslintConfig = [
       "**/dist/**",
       "**/coverage/**",
       "frontend/public/**",
-      "frontend/src/contract/generated/**",
+      "*/src/contract/**",
       "frontend/next-env.d.ts",
       "backend/src/core/database/generated/**",
       "Claude outputs/**",
@@ -236,6 +236,7 @@ const eslintConfig = [
         { type: "frontend-feature", pattern: "frontend/src/features/*", mode: "folder", capture: ["name"] },
         { type: "admin-app", pattern: "admin/src/app", mode: "folder" },
         { type: "admin-core", pattern: "admin/src/core", mode: "folder" },
+        { type: "admin-contract", pattern: "admin/src/contract", mode: "folder" },
         { type: "admin-shared", pattern: "admin/src/shared", mode: "folder" },
         { type: "admin-layouts", pattern: "admin/src/layouts", mode: "folder" },
         { type: "admin-entity", pattern: "admin/src/entities/*", mode: "folder", capture: ["name"] },
@@ -307,7 +308,7 @@ const eslintConfig = [
               allow: ["frontend-core", "frontend-shared", "frontend-contract", "frontend-feature"],
             },
             { from: "frontend-core", allow: ["frontend-core", "frontend-shared", "frontend-contract"] },
-            { from: "frontend-shared", allow: ["frontend-shared", "frontend-contract"] },
+            { from: "frontend-shared", allow: ["frontend-shared", "frontend-core", "frontend-contract"] },
             { from: "frontend-contract", allow: ["frontend-contract"] },
             {
               from: "admin-app",
@@ -319,8 +320,8 @@ const eslintConfig = [
               allow: ["admin-entity", "admin-core", "admin-shared", ["admin-module", { name: "${from.name}" }]],
             },
             { from: "admin-entity", allow: ["admin-entity", "admin-core", "admin-shared"] },
-            { from: "admin-core", allow: ["admin-core"] },
-            { from: "admin-shared", allow: ["admin-shared"] },
+            { from: "admin-core", allow: ["admin-core", "admin-shared", "admin-contract"] },
+            { from: "admin-shared", allow: ["admin-shared", "admin-core"] },
             { from: "backend-app", allow: ["backend-app", "backend-feature", "backend-core", "backend-shared"] },
             { from: "backend-feature", allow: ["backend-feature", "backend-core", "backend-shared"] },
             { from: "backend-core", allow: ["backend-core", "backend-shared"] },
@@ -343,6 +344,7 @@ const eslintConfig = [
                 "frontend-contract",
                 "admin-app",
                 "admin-core",
+                "admin-contract",
                 "admin-shared",
                 "admin-layouts",
                 "backend-app",
@@ -366,7 +368,7 @@ const eslintConfig = [
         "error",
         ...TYPES_LIVE_IN_TYPES,
         ...PRIVATE_NAMES_START_WITH_UNDERSCORE,
-        ...REPLIES_ARE_VALIDATED_NOT_CAST,
+        ...CALLS_GO_THROUGH_THE_TYPED_API,
       ],
     },
   },
@@ -378,7 +380,7 @@ const eslintConfig = [
         "error",
         ...TYPES_LIVE_IN_TYPES,
         ...PRIVATE_NAMES_START_WITH_UNDERSCORE,
-        ...REPLIES_ARE_VALIDATED_NOT_CAST,
+        ...CALLS_GO_THROUGH_THE_TYPED_API,
         ...PAGES_SHOW_QUERY_STATE_THROUGH_ONE_COMPONENT,
       ],
     },

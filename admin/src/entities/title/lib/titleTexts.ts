@@ -26,3 +26,7 @@ export function lengthText(title: Title): string {
   if (title.kind === "SERIES") return countText(title.videoCount, "episode");
   return title.runtimeSeconds === null ? "Length not known yet" : formatDuration(title.runtimeSeconds);
 }
+
+export function categoryText(title: Title): string {
+  return title.category ?? "No category";
+}

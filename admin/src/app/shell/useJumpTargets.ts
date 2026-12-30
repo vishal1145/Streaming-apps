@@ -21,7 +21,7 @@ export function useJumpTargets(searchText: string): JumpTarget[] {
       name: title.name,
       note: `${KIND_LABEL[title.kind]} · ${STATUS_LABEL[title.status]}`,
       path: titlePath(title.id),
-      imageUrl: title.artworkUrl,
+      imageUrl: title.backdropUrl,
     }));
 
   const matchingPages = listNavigation(ADMIN_MODULES, role)

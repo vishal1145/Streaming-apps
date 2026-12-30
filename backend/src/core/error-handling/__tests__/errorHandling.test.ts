@@ -87,11 +87,14 @@ describe("sendErrorReply", () => {
 
     sendErrorReply(alreadyExists("That name"), { id: "request-1", log }, reply);
     expect(log.error).not.toHaveBeenCalled();
-    expect(sent).toMatchObject({ statusCode: 409, body: { code: "ALREADY_EXISTS", requestId: "request-1" } });
+    expect(sent).toMatchObject({
+      statusCode: 409,
+      body: { error: { code: "ALREADY_EXISTS", requestId: "request-1" } },
+    });
 
     sendErrorReply(new Error("boom"), { id: "request-2", log }, reply);
     expect(log.error).toHaveBeenCalledOnce();
-    expect(sent.body).toMatchObject({ code: "INTERNAL_ERROR", requestId: "request-2" });
+    expect(sent.body).toMatchObject({ error: { code: "INTERNAL_ERROR", requestId: "request-2" } });
   });
 });
 

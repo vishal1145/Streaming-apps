@@ -1,8 +1,7 @@
 import { classNames } from "@/shared/lib/classNames";
-import type { Quality, QualityState } from "../types/editor";
-import type { QualityMarksProps } from "../types/props";
-
-const _QUALITIES: readonly Quality[] = ["480p", "720p", "1080p"];
+import { qualityMarksOf } from "../lib/videoQualities";
+import type { QualityState } from "../types/quality";
+import type { VideoProps } from "../types/props";
 
 const _CLASS_BY_STATE: Record<QualityState, string> = {
   ready: "bg-strong text-inverse",
@@ -11,20 +10,17 @@ const _CLASS_BY_STATE: Record<QualityState, string> = {
   failed: "bg-bad text-inverse",
 };
 
-export function QualityMarks({ video }: QualityMarksProps) {
+export function QualityMarks({ video }: VideoProps) {
   return (
     <ul className="flex gap-0.75" aria-label={`Qualities of ${video.name}`}>
-      {_QUALITIES.map((quality) => (
+      {qualityMarksOf(video).map(({ quality, state }) => (
         <li
           key={quality}
-          title={`${quality}: ${video.qualities[quality]}`}
-          className={classNames(
-            "rounded-xs px-1.5 font-mono text-xs/5.5 font-medium",
-            _CLASS_BY_STATE[video.qualities[quality]],
-          )}
+          title={`${quality}: ${state}`}
+          className={classNames("rounded-xs px-1.5 font-mono text-xs/5.5 font-medium", _CLASS_BY_STATE[state])}
         >
           {quality}
-          <span className="sr-only"> {video.qualities[quality]}</span>
+          <span className="sr-only"> {state}</span>
         </li>
       ))}
     </ul>

@@ -6,7 +6,7 @@ import { PageColumns } from "@/shared/components/layout/PageColumns";
 import { ChipGroup } from "@/shared/components/ui/ChipGroup";
 import { APP_ROUTES } from "@/shared/constants/appRoutes";
 import { TITLE_TABS } from "../lib/titleOptions";
-import { useTitleMedia } from "../queries/useTitleMedia";
+import { useTitleVideos } from "../queries/useTitleVideos";
 import type { TitleTab } from "../types/editor";
 import type { TitleProps } from "../types/props";
 import { ArtworkTab } from "./ArtworkTab";
@@ -20,7 +20,7 @@ import { VideosTab } from "./VideosTab";
 
 export function TitleEditor({ title }: TitleProps) {
   const [tab, setTab] = useState<TitleTab>("videos");
-  const mediaQuery = useTitleMedia(title);
+  const videosQuery = useTitleVideos(title.id);
 
   return (
     <PageColumns side={<TitleSide title={title} />} sideLabel="How viewers see it">
@@ -36,12 +36,12 @@ export function TitleEditor({ title }: TitleProps) {
       <ChipGroup label="Parts of this title" options={TITLE_TABS} selected={tab} onSelect={setTab} className="mb-6" />
       {tab === "details" ? <DetailsTab title={title} /> : null}
       {tab === "artwork" ? <ArtworkTab title={title} /> : null}
-      <QueryStateView query={mediaQuery}>
-        {(media) => (
+      <QueryStateView query={videosQuery}>
+        {(videos) => (
           <>
-            {tab === "videos" ? <VideosTab title={title} media={media} /> : null}
-            {tab === "subtitles" ? <SubtitlesTab title={title} media={media} /> : null}
-            {tab === "scenes" ? <ScenesTab title={title} media={media} /> : null}
+            {tab === "videos" ? <VideosTab title={title} videos={videos} /> : null}
+            {tab === "subtitles" ? <SubtitlesTab title={title} videos={videos} /> : null}
+            {tab === "scenes" ? <ScenesTab title={title} videos={videos} /> : null}
           </>
         )}
       </QueryStateView>

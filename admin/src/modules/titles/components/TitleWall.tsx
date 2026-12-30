@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { KIND_LABEL, STATUS_LABEL } from "@/entities/title";
+import { categoryText, KIND_LABEL, STATUS_LABEL } from "@/entities/title";
 import { Pager } from "@/shared/components/data/Pager";
 import { ChevronRightIcon } from "@/shared/components/icons/commonIcons";
 import { Thumbnail } from "@/shared/components/ui/Thumbnail";
@@ -24,7 +24,7 @@ export function TitleWall({ titles }: TitleListProps) {
             >
               <span className="relative block overflow-hidden rounded-xl">
                 <Thumbnail
-                  imageUrl={title.artworkUrl}
+                  imageUrl={title.backdropUrl}
                   size="full"
                   className="transition-transform duration-300 group-hover/tile:scale-105"
                 />
@@ -39,7 +39,7 @@ export function TitleWall({ titles }: TitleListProps) {
               </span>
               <b className="mt-2.5 block truncate">{title.name}</b>
               <span className="block truncate text-soft">
-                {KIND_LABEL[title.kind]} · {title.category}
+                {KIND_LABEL[title.kind]} · {categoryText(title)}
                 {title.viewCount > 0 ? ` · ${countText(title.viewCount, "view")}` : ""}
               </span>
             </Link>

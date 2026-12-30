@@ -25,7 +25,7 @@ describe("SignInPage", () => {
   it("asks for the code after the email is accepted, then signs the admin in", async () => {
     server.use(
       http.post(apiUrl("/auth/email/request-code"), () => new HttpResponse(null, { status: 204 })),
-      http.post(apiUrl("/auth/email/verify-code"), () => HttpResponse.json({ user: ADMIN })),
+      http.post(apiUrl("/auth/email/verify-code"), () => HttpResponse.json({ data: ADMIN })),
     );
     renderWithProviders(<SignInPage />);
 

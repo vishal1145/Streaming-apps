@@ -24,7 +24,7 @@ export function SaveButton({ film, isLabelShown = false }: SaveButtonProps) {
       return;
     }
     changeSaved(
-      { filmId: film.id, isSaved: !isSaved },
+      { titleId: film.id, isSaved: !isSaved },
       { onSuccess: () => notify(isSaved ? `${film.name} taken off your list` : `${film.name} added to your list`) },
     );
   }

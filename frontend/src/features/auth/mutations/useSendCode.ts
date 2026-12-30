@@ -1,12 +1,10 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { httpClient } from "@/core/http";
+import { api } from "@/core/http";
 
-const _SEND_CODE_ENDPOINT = "/auth/email/request-code";
-
-async function _sendCode(email: string): Promise<void> {
-  await httpClient.post(_SEND_CODE_ENDPOINT, { email });
+function _sendCode(email: string): Promise<void> {
+  return api.post("/auth/email/request-code", { body: { email } });
 }
 
 export function useSendCode() {

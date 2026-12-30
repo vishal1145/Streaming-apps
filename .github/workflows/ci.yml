@@ -50,17 +50,13 @@ jobs:
           cache: npm
           cache-dependency-path: |
             backend/package-lock.json
-            frontend/package-lock.json
       - run: npm ci --prefix backend
-      - run: npm ci --prefix frontend
-      - name: Write the API description from the backend
-        run: npm --prefix backend run contract:write
-      - name: Regenerate the frontend types from it
-        run: npm --prefix frontend run contract:generate
+      - name: Write the API types into both apps
+        run: npm --prefix backend run contract
       - name: Fail if the committed contract is out of date
         run: |
-          git add --intent-to-add frontend/src/contract
-          if ! git diff --exit-code frontend/src/contract; then
-            echo "::error::The API contract is stale. Run 'npm --prefix backend run contract:write' and 'npm --prefix frontend run contract:generate', then commit the result."
+          git add --intent-to-add frontend/src/contract admin/src/contract
+          if ! git diff --exit-code frontend/src/contract admin/src/contract; then
+            echo "::error::The API contract is stale. Run 'npm --prefix backend run contract', then commit the result."
             exit 1
           fi

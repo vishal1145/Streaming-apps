@@ -9,7 +9,7 @@ import {
   MiniScreen,
   NowWatchingPanel,
   PlayerBar,
-  usePlaybackClock,
+  usePlaybackFlow,
   usePlayer,
   useResumeLastFilm,
 } from "@/features/player";
@@ -24,10 +24,10 @@ import { TopBar } from "./TopBar";
 export function ViewerShell({ children }: RootLayoutProps) {
   const pathname = usePathname();
   const [isPanelOpen, setIsPanelOpen] = useState(true);
-  const tint = usePlayer((player) => player.film?.tint ?? null);
+  const tint = usePlayer((player) => player.film?.themeColor ?? null);
   const isLightsOff = usePlayer((player) => player.isLightsOff);
   useResumeLastFilm();
-  usePlaybackClock();
+  usePlaybackFlow();
   useFilmTint(tint);
 
   return (

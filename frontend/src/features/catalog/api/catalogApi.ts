@@ -1,7 +1,12 @@
-import { sampleReply } from "@/shared/lib/sampleReply";
-import type { Film } from "../types/film";
-import { SAMPLE_FILMS } from "./sampleFilms";
+import { api } from "@/core/http";
+import type { Film, HomeRow } from "../types/film";
+
+const _MOST_FILMS = 100;
 
 export function fetchFilms(): Promise<readonly Film[]> {
-  return sampleReply(SAMPLE_FILMS);
+  return api.get("/catalog/titles", { query: { pageSize: _MOST_FILMS } });
+}
+
+export function fetchHomeRows(): Promise<readonly HomeRow[]> {
+  return api.get("/catalog/home");
 }

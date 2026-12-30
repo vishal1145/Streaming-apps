@@ -85,9 +85,9 @@ describe("signing in with the code", () => {
     const session = await server.inject({ method: "GET", url: "/auth/session", cookies });
 
     expect(reply.statusCode).toBe(200);
-    expect(reply.json().user).toMatchObject({ email: EMAIL, displayName: "viewer", role: "VIEWER" });
-    expect(reply.json().user).not.toHaveProperty("isBlocked");
-    expect(session.json().user).toMatchObject({ email: EMAIL });
+    expect(reply.json().data).toMatchObject({ email: EMAIL, displayName: "viewer", role: "VIEWER" });
+    expect(reply.json().data).not.toHaveProperty("isBlocked");
+    expect(session.json().data).toMatchObject({ email: EMAIL });
   });
 
   it("stores only a hash of the session token", async () => {
@@ -105,8 +105,8 @@ describe("signing in with the code", () => {
 
     expect(wrong.statusCode).toBe(401);
     expect(expired.statusCode).toBe(401);
-    expect(wrong.json().message).toBe(expired.json().message);
-    expect(wrong.json().code).toBe("AUTH_CODE_NOT_VALID");
+    expect(wrong.json().error.message).toBe(expired.json().error.message);
+    expect(wrong.json().error.code).toBe("AUTH_CODE_NOT_VALID");
   });
 
   it("locks a code after five wrong guesses, even for the right code", async () => {
@@ -136,7 +136,7 @@ describe("signing in with the code", () => {
   it("makes the owner's email a super admin", async () => {
     const { reply } = await signIn(OWNER_EMAIL);
 
-    expect(reply.json().user.role).toBe("SUPER_ADMIN");
+    expect(reply.json().data.role).toBe("SUPER_ADMIN");
   });
 });
 
@@ -144,7 +144,7 @@ describe("a session", () => {
   it("is empty for a visitor", async () => {
     const reply = await server.inject({ method: "GET", url: "/auth/session" });
 
-    expect(reply.json()).toEqual({ user: null });
+    expect(reply.json()).toEqual({ data: null });
   });
 
   it("ends on sign-out", async () => {
@@ -153,7 +153,7 @@ describe("a session", () => {
     const session = await server.inject({ method: "GET", url: "/auth/session", cookies });
 
     expect(signOut.statusCode).toBe(204);
-    expect(session.json()).toEqual({ user: null });
+    expect(session.json()).toEqual({ data: null });
     expect(readSessions()).toHaveLength(0);
   });
 
@@ -162,7 +162,7 @@ describe("a session", () => {
     advanceClock(env.SESSION_DAYS * 86_400 + 1);
     const session = await server.inject({ method: "GET", url: "/auth/session", cookies });
 
-    expect(session.json()).toEqual({ user: null });
+    expect(session.json()).toEqual({ data: null });
   });
 
   it("is removed by the clean-up once it has expired, with spent sign-in codes", async () => {
@@ -182,9 +182,9 @@ describe("a session", () => {
     await askForCodeAfterAMinute();
     const signInAgain = await verifyCode(lastCode());
 
-    expect(session.json()).toEqual({ user: null });
+    expect(session.json()).toEqual({ data: null });
     expect(signInAgain.statusCode).toBe(403);
-    expect(signInAgain.json().code).toBe("AUTH_ACCOUNT_BLOCKED");
+    expect(signInAgain.json().error.code).toBe("AUTH_ACCOUNT_BLOCKED");
   });
 });
 

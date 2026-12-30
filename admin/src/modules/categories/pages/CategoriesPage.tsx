@@ -15,7 +15,7 @@ export function CategoriesPage() {
   const categoriesQuery = useCategories();
   const { mutate: saveCategories } = useSaveCategories();
 
-  function removeCategory(categories: Category[], category: Category) {
+  function removeCategory(categories: readonly Category[], category: Category) {
     if (category.titleCount > 0) {
       notify.error(`Move the ${countText(category.titleCount, "title")} out of ${category.name} first`);
       return;

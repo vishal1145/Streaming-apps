@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { Thumbnail } from "@/shared/components/ui/Thumbnail";
 import { APP_ROUTES } from "@/shared/constants/appRoutes";
 import { formatBytes } from "@/shared/lib/formatters";
-import { isMoving, overallPercent, progressText } from "../lib/uploadSteps";
+import { isMoving, overallPercent, progressText, uploadName } from "../lib/uploadSteps";
 import { useUploads } from "../queries/useUploads";
 import { PauseUploadButton } from "./PauseUploadButton";
 import { StepLane } from "./StepLane";
@@ -36,9 +36,9 @@ export function ConvertingBar() {
   return (
     <div className={_BAR_CLASS}>
       <div className="flex min-w-0 items-center gap-3">
-        <Thumbnail imageUrl={current.artworkUrl} />
+        <Thumbnail imageUrl={current.backdropUrl} />
         <p className="min-w-0">
-          <b className="block truncate">{current.titleName}</b>
+          <b className="block truncate">{uploadName(current)}</b>
           <span className="block truncate text-sm text-soft">{progressText(current)}</span>
         </p>
       </div>

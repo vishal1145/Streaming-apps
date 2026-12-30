@@ -33,7 +33,7 @@ export function HomeRowShelf({ row, titles, onMove, onChange, onAddTitle }: Home
           <HomeRowTitle
             key={title.id}
             title={title}
-            isFeatured={row.isFeatured}
+            isFeatured={row.kind === "FEATURED"}
             onMove={(step) => onChange({ ...row, titleIds: moveItem(row.titleIds, position, step) })}
             onRemove={() => onChange({ ...row, titleIds: row.titleIds.filter((titleId) => titleId !== title.id) })}
           />

@@ -8,7 +8,7 @@ describe("GET /health", () => {
     const reply = await server.inject({ method: "GET", url: "/health" });
 
     expect(reply.statusCode).toBe(200);
-    expect(reply.json()).toMatchObject({ status: "ok" });
+    expect(reply.json().data).toMatchObject({ status: "ok" });
     await server.close();
   });
 });

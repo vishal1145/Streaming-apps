@@ -1,26 +1,13 @@
 import type { ReactNode } from "react";
-import type { Crop } from "@/shared/types";
+import type { DataOf } from "@/core/http";
 
-export type FilmKind = "FILM" | "SERIES" | "SHORT";
+export type Film = DataOf<"/catalog/titles">[number];
 
-export type Scene = Readonly<{ name: string; startsAtSeconds: number; crop: Crop }>;
+export type FilmKind = Film["kind"];
 
-export type Film = Readonly<{
-  id: string;
-  name: string;
-  kind: FilmKind;
-  mood: string;
-  language: string;
-  runtimeSeconds: number;
-  episodeCount: number;
-  artworkUrl: string;
-  artworkDescription: string;
-  focusPercent: number;
-  tint: string;
-  hook: string;
-  lines: readonly string[];
-  scenes: readonly Scene[];
-}>;
+export type FilmVideo = Film["videos"][number];
+
+export type HomeRow = DataOf<"/catalog/home">[number];
 
 export type FilmProps = Readonly<{ film: Film }>;
 

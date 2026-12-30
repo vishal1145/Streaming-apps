@@ -21,7 +21,7 @@ export function CommentList({ comments, focusedId, onFocus }: CommentListProps) 
             comment.id === focusedId && "bg-tile",
           )}
         >
-          <ThumbnailText imageUrl={comment.artworkUrl} heading={comment.authorName} note={comment.text} />
+          <ThumbnailText imageUrl={comment.backdropUrl} heading={comment.authorName} note={comment.body} />
           {comment.reports.length > 0 ? (
             <span className="font-mono text-sm text-warn">{comment.reports.length}</span>
           ) : null}

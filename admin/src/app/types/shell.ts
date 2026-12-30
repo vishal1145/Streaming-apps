@@ -5,6 +5,6 @@ export type JumpTarget = Readonly<{
   name: string;
   note: string;
   path: string;
-  imageUrl?: string;
+  imageUrl?: string | null;
   icon?: ComponentType<IconProps>;
 }>;

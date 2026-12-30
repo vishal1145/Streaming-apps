@@ -1,7 +1,6 @@
-import type * as zod from "zod";
-import type { VIEWER_SCHEMA } from "../sessionSchemas";
+import type { DataOf } from "@/core/http/types/api";
 
-export type Viewer = zod.infer<typeof VIEWER_SCHEMA>;
+export type Viewer = NonNullable<DataOf<"/auth/session">>;
 
 export type Session =
   | Readonly<{ status: "checking"; viewer: null }>

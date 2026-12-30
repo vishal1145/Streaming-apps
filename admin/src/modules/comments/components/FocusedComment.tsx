@@ -21,10 +21,10 @@ export function FocusedComment({ comment, position, queueLength, onDecide, onNex
         <Link to={titlePath(comment.titleId)} className="font-bold text-strong underline underline-offset-3">
           {comment.titleName}
         </Link>{" "}
-        · {formatTimeAgo(comment.writtenAt)}
+        · {formatTimeAgo(comment.createdAt)}
       </p>
       <blockquote className="mt-3.5 mb-6 text-2xl/tight font-bold tracking-tight text-balance sm:text-4xl/tight">
-        {comment.text}
+        {comment.body}
       </blockquote>
       <p className="flex items-center gap-2.5 font-bold">
         <Avatar name={comment.authorName} className="bg-raised text-strong" />

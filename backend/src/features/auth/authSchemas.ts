@@ -11,19 +11,14 @@ export const REQUEST_CODE_BODY_SCHEMA = zod.object({ email: _EMAIL_SCHEMA });
 
 export const VERIFY_CODE_BODY_SCHEMA = zod.object({ email: _EMAIL_SCHEMA, code: zod.string().regex(_SIX_DIGITS) });
 
-export const USER_REPLY_SCHEMA = zod.object({
+export const USER_SCHEMA = zod.object({
   id: zod.string(),
   email: zod.string(),
   displayName: zod.string(),
-  avatarUrl: zod.string().nullable(),
   role: zod.enum(ROLES),
 });
 
-export const SIGNED_IN_REPLY_SCHEMA = zod.object({ user: USER_REPLY_SCHEMA });
-
-export const SESSION_REPLY_SCHEMA = zod.object({ user: USER_REPLY_SCHEMA.nullable() });
-
-export const SIGN_IN_OPTIONS_REPLY_SCHEMA = zod.object({ googleSignIn: zod.boolean() });
+export const SIGN_IN_OPTIONS_SCHEMA = zod.object({ googleSignIn: zod.boolean(), emailSignIn: zod.boolean() });
 
 export const GOOGLE_START_QUERY_SCHEMA = zod.object({ destination: zod.enum(["web", "admin"]).default("web") });
 

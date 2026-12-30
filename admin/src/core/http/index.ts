@@ -1,3 +1,2 @@
-export { httpClient } from "./httpClient";
-export { withQuery } from "./withQuery";
-export type { QueryValues } from "./types/request";
+export { api } from "./api";
+export type { BodyOf, DataOf, PageOf } from "./types/api";

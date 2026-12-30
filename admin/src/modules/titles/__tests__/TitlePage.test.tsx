@@ -1,5 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { answerWithSampleApi } from "@test/sampleApi";
 import { renderWithProviders } from "@test/renderWithProviders";
 import { Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -17,9 +18,10 @@ function openTitle(titleId: string) {
 }
 
 describe("TitlePage", () => {
-  beforeEach(() =>
-    useSessionStore.getState().establish({ id: "1", email: "asha@kissa.test", displayName: "Asha Rao", role: "ADMIN" }),
-  );
+  beforeEach(() => {
+    answerWithSampleApi();
+    useSessionStore.getState().establish({ id: "1", email: "asha@kissa.test", displayName: "Asha Rao", role: "ADMIN" });
+  });
 
   it("takes a live title down and puts it back", async () => {
     openTitle("monsoon-express");

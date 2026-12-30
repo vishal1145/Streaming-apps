@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { Shelf } from "@/shared/components/layout/Shelf";
+import { NO_ARTWORK_URL } from "@/shared/constants/artwork";
 import type { LanguageShelfProps } from "../types/props";
 
 const _FITS_WITHOUT_SHOW_ALL = 4;
@@ -24,12 +25,12 @@ export function LanguageShelf({ films, onChoose }: LanguageShelfProps) {
             <span className="relative block aspect-square overflow-hidden rounded-full shadow-lg">
               {cover ? (
                 <Image
-                  src={cover.artworkUrl}
+                  src={cover.backdropUrl ?? NO_ARTWORK_URL}
                   alt=""
                   fill
                   sizes="200px"
                   className="object-cover"
-                  style={{ objectPosition: `${cover.focusPercent}% 50%` }}
+                  style={{ objectPosition: `${cover.posterFocusPercent}% 50%` }}
                 />
               ) : null}
             </span>

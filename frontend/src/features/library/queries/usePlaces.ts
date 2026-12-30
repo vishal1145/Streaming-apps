@@ -4,9 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchPlaces } from "../api/libraryApi";
 import { useViewerId } from "../hooks/useViewerId";
 import { placesKeyOf } from "../lib/libraryKeys";
-import type { PlaceByFilm } from "../types/library";
+import type { Place } from "../types/library";
 
-const _NO_PLACES: PlaceByFilm = {};
+const _NO_PLACES: readonly Place[] = [];
 
 export function usePlaces() {
   const { viewerId, isSignedIn } = useViewerId();
@@ -16,5 +16,9 @@ export function usePlaces() {
     enabled: isSignedIn,
   });
 
-  return { places, isReady: !isSignedIn || !isPending };
+  function lastPlaceIn(titleId: string): Place | undefined {
+    return places.find((place) => place.titleId === titleId);
+  }
+
+  return { places, lastPlaceIn, isReady: !isSignedIn || !isPending };
 }

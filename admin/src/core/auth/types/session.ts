@@ -1,7 +1,6 @@
-import type * as zod from "zod";
-import type { SIGNED_IN_USER_SCHEMA } from "../sessionSchemas";
+import type { DataOf } from "@/core/http/types/api";
 
-export type SignedInUser = zod.infer<typeof SIGNED_IN_USER_SCHEMA>;
+export type SignedInUser = NonNullable<DataOf<"/auth/session">>;
 
 export type SessionStatus = "unknown" | "signedIn" | "signedOut";
 
@@ -11,9 +10,3 @@ export type SessionState = {
   establish: (user: SignedInUser) => void;
   clear: () => void;
 };
-
-export type SessionEndReason = "signedOut" | "expired";
-
-export type SessionEvent = Readonly<{ type: "started" }> | Readonly<{ type: "ended"; reason: SessionEndReason }>;
-
-export type SessionListener = (event: SessionEvent) => void;

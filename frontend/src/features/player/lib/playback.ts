@@ -1,28 +1,47 @@
 import type { SessionStatus } from "@/core/auth";
-import { isFreeToWatch } from "@/features/catalog";
-import type { Film, Scene } from "@/features/catalog";
+import { mainVideosOf } from "@/features/catalog";
+import type { Film, FilmVideo } from "@/features/catalog";
+import type { Place } from "@/features/library";
+import type { Crop } from "@/shared/types";
+import type { PlayerState, Scene, ScreenPlace } from "../types/player";
 
-const _TRAILER_SECONDS = 112;
-const _LINE_EVERY_SECONDS = 8;
-const _LINE_STAYS_SECONDS = 5;
+const _SCENE_CROPS: readonly Crop[] = [
+  { left: 50, top: 50, zoom: 1 },
+  { left: 20, top: 40, zoom: 1.7 },
+  { left: 78, top: 36, zoom: 1.9 },
+  { left: 38, top: 74, zoom: 1.6 },
+  { left: 62, top: 46, zoom: 1.3 },
+];
 
-export const INTRO_ENDS_AT_SECONDS = 90;
-
-export function canWatch(film: Film, status: SessionStatus): boolean {
-  return status === "signedIn" || isFreeToWatch(film);
+export function canWatch(video: FilmVideo, status: SessionStatus): boolean {
+  return status === "signedIn" || !video.needsAccount;
 }
 
-export function totalSeconds(film: Film, isTrailer: boolean): number {
-  return isTrailer ? _TRAILER_SECONDS : film.runtimeSeconds;
+export function videoToPlay(film: Film, lastPlace: Place | undefined): FilmVideo | undefined {
+  const videos = mainVideosOf(film);
+  const lastPosition = videos.findIndex((video) => video.id === lastPlace?.videoId);
+  if (lastPosition < 0) return videos[0];
+  return lastPlace?.isFinished ? (videos[lastPosition + 1] ?? videos[0]) : videos[lastPosition];
 }
 
-export function sceneAt(film: Film, seconds: number): Scene | undefined {
-  return film.scenes.findLast((scene) => seconds >= scene.startsAtSeconds);
+export function videoAfter(film: Film, video: FilmVideo): FilmVideo | undefined {
+  const videos = mainVideosOf(film);
+  const position = videos.findIndex((candidate) => candidate.id === video.id);
+  return position < 0 ? undefined : videos[position + 1];
 }
 
-export function captionAt(film: Film, seconds: number): string | undefined {
-  if (seconds % _LINE_EVERY_SECONDS >= _LINE_STAYS_SECONDS) return undefined;
-  return film.lines[Math.floor(seconds / _LINE_EVERY_SECONDS) % film.lines.length];
+export function sceneAt(scenes: readonly Scene[], seconds: number): Scene | undefined {
+  return scenes.findLast((scene) => seconds >= scene.startsAtSeconds);
+}
+
+export function sceneCrop(scenes: readonly Scene[], scene: Scene | undefined): Crop | undefined {
+  return scene && _SCENE_CROPS[scenes.indexOf(scene) % _SCENE_CROPS.length];
+}
+
+export function activePlace({ isBigScreen, hasStarted, isStageVisible }: PlayerState): ScreenPlace | null {
+  if (isBigScreen) return "big";
+  if (isStageVisible) return "stage";
+  return hasStarted ? "mini" : null;
 }
 
 export function filmBeside(films: readonly Film[], film: Film, step: -1 | 1): Film | undefined {

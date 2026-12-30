@@ -1,4 +1,6 @@
-export type AuditEntry = Readonly<{ id: string; adminName: string; action: string; subject: string; at: string }>;
+import type { DataOf } from "@/core/http";
+
+export type AuditEntry = DataOf<"/admin/audit-log">[number];
 
 export type AuditDay = Readonly<{ name: string; entries: readonly AuditEntry[] }>;
 

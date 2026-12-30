@@ -1,5 +1,6 @@
 "use client";
 
+import { useSignInOptions } from "../queries/useSignInOptions";
 import { useSignIn } from "../hooks/useSignIn";
 import { readSignInProblem } from "../lib/signInProblems";
 import type { SignInFormProps } from "../types/props";
@@ -9,6 +10,7 @@ import { GoogleSignIn } from "./GoogleSignIn";
 
 export function SignInForm({ problemCode }: SignInFormProps) {
   const signIn = useSignIn();
+  const { data: options } = useSignInOptions();
   const googleProblem = readSignInProblem(problemCode);
 
   if (signIn.stage === "code") {
@@ -31,12 +33,14 @@ export function SignInForm({ problemCode }: SignInFormProps) {
         </p>
       ) : null}
       <GoogleSignIn />
-      <EmailStep
-        defaultEmail={signIn.email}
-        problem={signIn.problem}
-        isBusy={signIn.isBusy}
-        onSubmit={signIn.sendCode}
-      />
+      {options?.emailSignIn === false ? null : (
+        <EmailStep
+          defaultEmail={signIn.email}
+          problem={signIn.problem}
+          isBusy={signIn.isBusy}
+          onSubmit={signIn.sendCode}
+        />
+      )}
     </div>
   );
 }

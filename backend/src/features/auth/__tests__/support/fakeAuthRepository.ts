@@ -54,6 +54,8 @@ export const findSessionUser: typeof authRepository.findSessionUser = async (tok
   return [...users.values()].find((user) => user.id === session?.userId) ?? null;
 };
 
+export const noteSeen: typeof authRepository.noteSeen = async () => undefined;
+
 export const deleteSession: typeof authRepository.deleteSession = async (tokenHash) => {
   sessions = sessions.filter((stored) => stored.tokenHash !== tokenHash);
 };

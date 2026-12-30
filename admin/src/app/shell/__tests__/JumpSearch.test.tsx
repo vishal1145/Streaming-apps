@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { answerWithSampleApi } from "@test/sampleApi";
 import { renderWithProviders } from "@test/renderWithProviders";
 import { useLocation } from "react-router";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -20,9 +21,10 @@ function renderSearch() {
 }
 
 describe("JumpSearch", () => {
-  beforeEach(() =>
-    useSessionStore.getState().establish({ id: "1", email: "asha@kissa.test", displayName: "Asha Rao", role: "ADMIN" }),
-  );
+  beforeEach(() => {
+    answerWithSampleApi();
+    useSessionStore.getState().establish({ id: "1", email: "asha@kissa.test", displayName: "Asha Rao", role: "ADMIN" });
+  });
 
   it("opens with the slash key and jumps to a title", async () => {
     renderSearch();

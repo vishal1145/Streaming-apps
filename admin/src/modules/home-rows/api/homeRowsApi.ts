@@ -1,37 +1,10 @@
-import { sampleReply } from "@/shared/lib/sampleReply";
+import { api } from "@/core/http";
 import type { HomeRow } from "../types/homeRow";
 
-const _VISIBLE = { isVisible: true, isFeatured: false };
-
-let _homeRows: HomeRow[] = [
-  { id: "featured", name: "Featured", isVisible: true, isFeatured: true, titleIds: ["monsoon-express"] },
-  {
-    ..._VISIBLE,
-    id: "new",
-    name: "New this week",
-    titleIds: ["salt-road", "monsoon-express", "chai-break", "the-last-lighthouse"],
-  },
-  {
-    ..._VISIBLE,
-    id: "mystery",
-    name: "Keep the lights on",
-    titleIds: ["monsoon-express", "the-last-lighthouse", "tea-hill"],
-  },
-  { ..._VISIBLE, id: "shorts", name: "Shorts", titleIds: ["chai-break", "paper-boat"] },
-  {
-    id: "family",
-    name: "Family night",
-    isVisible: false,
-    isFeatured: false,
-    titleIds: ["paper-kites", "deep-blue-school", "paper-boat"],
-  },
-];
-
-export function fetchHomeRows(): Promise<HomeRow[]> {
-  return sampleReply(_homeRows);
+export function fetchHomeRows(): Promise<readonly HomeRow[]> {
+  return api.get("/admin/home-rows");
 }
 
-export function saveHomeRows(homeRows: HomeRow[]): Promise<void> {
-  _homeRows = homeRows;
-  return sampleReply(undefined);
+export function saveHomeRows(rows: readonly HomeRow[]): Promise<void> {
+  return api.put("/admin/home-rows", { body: { rows } });
 }

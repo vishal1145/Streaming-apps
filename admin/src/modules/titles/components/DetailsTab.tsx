@@ -18,11 +18,17 @@ export function DetailsTab({ title }: TitleProps) {
   const { data: categories = [] } = useCategories();
   const { register, control, handleSubmit, formState } = useForm<TitleDetailsInput, unknown, TitleDetailsForm>({
     resolver: zodResolver(TITLE_DETAILS_SCHEMA),
-    defaultValues: title,
+    defaultValues: {
+      ...title,
+      category: title.category ?? "",
+      releaseYear: title.releaseYear ?? new Date().getFullYear(),
+    },
   });
   const { errors } = formState;
 
-  function saveDetails(change: TitleDetailsForm) {
+  function saveDetails({ category, ...details }: TitleDetailsForm) {
+    const isKnownCategory = categories.some((known) => known.name === category);
+    const change = isKnownCategory ? { ...details, category } : details;
     update.mutate({ titleId: title.id, change }, { onSuccess: () => notify.success("Details saved") });
   }
 
@@ -45,7 +51,7 @@ export function DetailsTab({ title }: TitleProps) {
         />
       </div>
       <SelectField label="Kind" options={KIND_OPTIONS} {...register("kind")} />
-      <TextField label="Year" inputMode="numeric" error={errors.year?.message} {...register("year")} />
+      <TextField label="Year" inputMode="numeric" error={errors.releaseYear?.message} {...register("releaseYear")} />
       <TextField label="Original language" error={errors.language?.message} {...register("language")} />
       <SelectField label="Suitable for" options={AGE_RATING_OPTIONS} {...register("ageRating")} />
       <div className="flex flex-col gap-2 sm:col-span-2">

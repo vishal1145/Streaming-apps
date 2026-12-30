@@ -1,6 +1,7 @@
 import type * as zod from "zod";
-import type { NEW_TITLE_SCHEMA, TITLE_DETAILS_SCHEMA } from "../schemas/titleSchemas";
+import type { BodyOf, DataOf } from "@/core/http";
 import type { TitleKind, TitleStatus } from "@/entities/title";
+import type { NEW_TITLE_SCHEMA, TITLE_DETAILS_SCHEMA } from "../schemas/titleSchemas";
 
 export type TitleView = "wall" | "list";
 
@@ -16,25 +17,12 @@ export type TitleDetailsInput = zod.input<typeof TITLE_DETAILS_SCHEMA>;
 
 export type TitleDetailsForm = zod.output<typeof TITLE_DETAILS_SCHEMA>;
 
-export type Quality = "480p" | "720p" | "1080p";
+export type TitleVideo = DataOf<"/admin/titles/{titleId}/videos">[number];
 
-export type QualityState = "ready" | "converting" | "waiting" | "failed";
+export type NewSubtitle = Readonly<{ videoId: string; language: string; label: string; file: File }>;
 
-export type TitleVideo = Readonly<{
-  id: string;
-  name: string;
-  note: string;
-  isTrailer: boolean;
-  runtimeSeconds: number;
-  qualities: Readonly<Record<Quality, QualityState>>;
-}>;
+export type SubtitleChoice = Readonly<{ videoId: string; language: string }>;
 
-export type Subtitle = Readonly<{ id: string; language: string; code: string; lineCount: number }>;
+export type SceneList = BodyOf<"/admin/videos/{videoId}/scenes", "put">["scenes"];
 
-export type Scene = Readonly<{ id: string; name: string; startsAtSeconds: number }>;
-
-export type TitleMedia = Readonly<{
-  videos: readonly TitleVideo[];
-  subtitles: readonly Subtitle[];
-  scenes: readonly Scene[];
-}>;
+export type SceneChange = Readonly<{ videoId: string; scenes: SceneList }>;

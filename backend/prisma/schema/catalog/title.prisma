@@ -11,6 +11,7 @@ model Title {
   posterPath         String?     @map("poster_path")
   posterFocusPercent Int         @default(50) @map("poster_focus_percent")
   backdropPath       String?     @map("backdrop_path")
+  ageRating          String      @default("13 and over") @map("age_rating")
   releaseYear        Int?        @map("release_year")
   publishedAt        DateTime?   @map("published_at") @db.Timestamptz
   createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz

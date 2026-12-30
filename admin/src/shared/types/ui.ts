@@ -43,9 +43,19 @@ export type ChipGroupProps<Value extends string> = Readonly<{
 
 export type ThumbnailSize = "sm" | "md" | "full";
 
-export type ThumbnailProps = Readonly<{ imageUrl: string; alt?: string; size?: ThumbnailSize; className?: string }>;
+export type ThumbnailProps = Readonly<{
+  imageUrl: string | null;
+  alt?: string;
+  size?: ThumbnailSize;
+  className?: string;
+}>;
 
-export type ThumbnailTextProps = Readonly<{ imageUrl: string; heading: string; note: string; size?: ThumbnailSize }>;
+export type ThumbnailTextProps = Readonly<{
+  imageUrl: string | null;
+  heading: string;
+  note: string;
+  size?: ThumbnailSize;
+}>;
 
 export type PersonTextProps = Readonly<{ name: string; note: string }>;
 

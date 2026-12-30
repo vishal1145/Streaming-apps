@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { fetchSession } from "./fetchSession";
-import { onSessionEvent } from "./sessionEvents";
+import { onSessionEnded } from "./sessionEnded";
 import { useSessionStore } from "./sessionStore";
 
 async function _restoreSession(): Promise<void> {
@@ -15,19 +15,25 @@ async function _restoreSession(): Promise<void> {
   }
 }
 
+function _restoreWhenSignedOut(): void {
+  if (useSessionStore.getState().status === "signedOut") void _restoreSession();
+}
+
 export function useSessionBootstrap(): void {
   const queryClient = useQueryClient();
 
   useEffect(() => {
     void _restoreSession();
 
-    return onSessionEvent(function followOtherTabs(event) {
-      if (event.type === "started") {
-        void _restoreSession();
-        return;
-      }
+    const stopFollowing = onSessionEnded(function forgetAdmin() {
       useSessionStore.getState().clear();
       queryClient.clear();
     });
+    window.addEventListener("focus", _restoreWhenSignedOut);
+
+    return function stopWatching() {
+      stopFollowing();
+      window.removeEventListener("focus", _restoreWhenSignedOut);
+    };
   }, [queryClient]);
 }

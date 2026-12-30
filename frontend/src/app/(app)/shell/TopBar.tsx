@@ -27,9 +27,6 @@ export function TopBar({ search }: TopBarProps) {
         {search}
       </div>
       <div className="flex items-center justify-end gap-2">
-        <span className="rounded-md border border-dashed border-line px-2 py-0.5 text-xs font-semibold text-soft max-xl:hidden">
-          Sample titles
-        </span>
         <ThemeToggle />
         <SessionMenu />
       </div>

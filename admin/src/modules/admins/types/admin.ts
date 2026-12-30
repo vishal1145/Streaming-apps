@@ -1,15 +1,7 @@
-import type * as zod from "zod";
-import type { AdminRole } from "@/core/rbac";
-import type { ADMIN_INVITE_SCHEMA } from "../schemas/adminSchemas";
+import type { BodyOf, DataOf } from "@/core/http";
 
-export type Admin = Readonly<{
-  id: string;
-  name: string;
-  email: string;
-  role: AdminRole;
-  lastSeenAt: string | null;
-}>;
+export type Admin = DataOf<"/admin/admins">[number];
 
-export type AdminInvite = zod.infer<typeof ADMIN_INVITE_SCHEMA>;
+export type AdminInvite = BodyOf<"/admin/admins", "post">;
 
-export type RoleChange = Readonly<{ adminId: string; role: AdminRole }>;
+export type RoleChange = Readonly<{ adminId: string; role: Admin["role"] }>;

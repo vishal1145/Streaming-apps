@@ -77,9 +77,8 @@ jobs:
             core-http
             core-network
             core-query
-            core-storage
+            core-store
             core-theme
-            core-validation
             core-rbac
             core-navigation
             entities

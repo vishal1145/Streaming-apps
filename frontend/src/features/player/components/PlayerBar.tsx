@@ -1,7 +1,8 @@
 "use client";
 
+import { categoryText } from "@/features/catalog";
 import Link from "next/link";
-import { percentWatched, SaveButton } from "@/features/library";
+import { SaveButton } from "@/features/library";
 import { NextIcon, PreviousIcon, SidePanelIcon } from "@/shared/components/icons/playerIcons";
 import { ProgressLine } from "@/shared/components/ui/ProgressLine";
 import { Still } from "@/shared/components/ui/Still";
@@ -15,12 +16,17 @@ import { JumpButton } from "./JumpButton";
 import { PlainControl } from "./PlainControl";
 import { PlayButton } from "./PlayButton";
 import { SeekBar } from "./SeekBar";
-import { SoundAndPicture } from "./SoundAndPicture";
+import { QualitySelect } from "./QualitySelect";
+import { VolumeSlider } from "./VolumeSlider";
 import { SubtitlesButton } from "./SubtitlesButton";
+
+const _FULL_PERCENT = 100;
 
 export function PlayerBar({ isPanelOpen, onTogglePanel }: PlayerBarProps) {
   const film = usePlayer((player) => player.film);
   const seconds = usePlayer((player) => player.seconds);
+  const durationSeconds = usePlayer((player) => player.durationSeconds);
+  const sceneName = usePlayer((player) => sceneAt(player.scenes, player.seconds)?.name);
   const stepFilm = useStepFilm();
   if (film === null) return null;
 
@@ -29,19 +35,22 @@ export function PlayerBar({ isPanelOpen, onTogglePanel }: PlayerBarProps) {
       aria-label="Player"
       className="dimmable-bar relative z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 px-2 py-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]"
     >
-      <ProgressLine percent={percentWatched(film, seconds)} className="absolute inset-x-2 top-0 h-0.75 lg:hidden" />
+      <ProgressLine
+        percent={(seconds / Math.max(1, durationSeconds)) * _FULL_PERCENT}
+        className="absolute inset-x-2 top-0 h-0.75 lg:hidden"
+      />
       <div className="flex items-center gap-3">
         <Link
-          href={APP_ROUTES.watch(film.id)}
+          href={APP_ROUTES.watch(film.slug)}
           aria-label="Open the video"
           className="rounded-md focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <Still imageUrl={film.artworkUrl} sizes="92px" className="w-18 rounded-md sm:w-23" />
+          <Still imageUrl={film.backdropUrl} sizes="92px" className="w-18 rounded-md sm:w-23" />
         </Link>
         <div className="min-w-0">
           <b className="block truncate leading-tight">{film.name}</b>
           <span className="block truncate text-sm text-soft">
-            {sceneAt(film, seconds)?.name} · {film.mood}
+            {sceneName ? `${sceneName} · ${categoryText(film)}` : categoryText(film)}
           </span>
         </div>
         <SaveButton film={film} />
@@ -64,7 +73,8 @@ export function PlayerBar({ isPanelOpen, onTogglePanel }: PlayerBarProps) {
       </div>
       <div className="hidden items-center justify-end gap-1 lg:flex">
         <SubtitlesButton />
-        <SoundAndPicture />
+        <QualitySelect />
+        <VolumeSlider />
         <PlainControl label="Show or hide the side panel" aria-pressed={isPanelOpen} onClick={onTogglePanel}>
           <SidePanelIcon />
         </PlainControl>

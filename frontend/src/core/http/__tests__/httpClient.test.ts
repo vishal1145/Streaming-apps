@@ -1,5 +1,5 @@
 import { AxiosError } from "axios";
-import { answerRequests, replyWith, requestMock } from "@/test/fakeServer";
+import { answerRequests, refuseWith, replyWith, requestMock } from "@/test/fakeServer";
 import { httpClient } from "../httpClient";
 
 describe("httpClient", () => {
@@ -21,7 +21,7 @@ describe("httpClient", () => {
   });
 
   it("prefers the sentence the server wrote for a request it refused", async () => {
-    answerRequests({ "/titles": replyWith(401, { message: "That code is not valid." }) });
+    answerRequests({ "/titles": refuseWith(401, "That code is not valid.") });
 
     await expect(httpClient.get("/titles")).rejects.toMatchObject({
       kind: "authentication",
@@ -30,7 +30,7 @@ describe("httpClient", () => {
   });
 
   it("never repeats what a crashed server said", async () => {
-    answerRequests({ "/titles": replyWith(500, { message: "connection to 10.0.0.4 refused" }) });
+    answerRequests({ "/titles": refuseWith(500, "connection to 10.0.0.4 refused") });
 
     await expect(httpClient.get("/titles")).rejects.toMatchObject({
       kind: "server",
@@ -43,7 +43,7 @@ describe("httpClient", () => {
 
     await expect(httpClient.get("/titles")).rejects.toMatchObject({
       kind: "network",
-      message: "We could not reach the server.",
+      message: "We couldn't connect. Please check your connection and try again.",
     });
   });
 });

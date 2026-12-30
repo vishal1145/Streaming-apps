@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FilmRow, lengthText, useFilms } from "@/features/catalog";
+import { categoryText, FilmRow, lengthText, useFilms } from "@/features/catalog";
 import { SaveButton } from "@/features/library";
 import { CloseIcon, PlayIcon } from "@/shared/components/icons/commonIcons";
 import { Button } from "@/shared/components/ui/Button";
@@ -18,7 +18,7 @@ const _FILMS_IN_QUEUE = 4;
 
 export function NowWatchingPanel({ isOnWatchPage, onHide }: NowWatchingPanelProps) {
   const film = usePlayer((player) => player.film);
-  const seconds = usePlayer((player) => player.seconds);
+  const seconds = usePlayer((player) => Math.floor(player.seconds));
   const { data: films = [] } = useFilms();
   const playFilm = usePlayFilm();
   if (film === null) return null;
@@ -36,13 +36,13 @@ export function NowWatchingPanel({ isOnWatchPage, onHide }: NowWatchingPanelProp
       ) : (
         <>
           <Link
-            href={APP_ROUTES.watch(film.id)}
+            href={APP_ROUTES.watch(film.slug)}
             aria-label="Open the video"
             className="rounded-xl focus-visible:outline-2 focus-visible:outline-accent"
           >
             <Still
-              imageUrl={film.artworkUrl}
-              description={film.artworkDescription}
+              imageUrl={film.backdropUrl}
+              description={`Artwork of ${film.name}`}
               sizes="340px"
               frame="aspect-16/10 rounded-xl"
             />
@@ -50,7 +50,7 @@ export function NowWatchingPanel({ isOnWatchPage, onHide }: NowWatchingPanelProp
           <div className="flex items-start gap-2.5">
             <div className="flex-1">
               <h2 className="text-2xl/tight font-extrabold tracking-tight">{film.name}</h2>
-              <p className="text-soft">{[film.mood, lengthText(film), film.language].join(" · ")}</p>
+              <p className="text-soft">{[categoryText(film), lengthText(film), film.language].join(" · ")}</p>
             </div>
             <SaveButton film={film} />
           </div>
@@ -60,7 +60,7 @@ export function NowWatchingPanel({ isOnWatchPage, onHide }: NowWatchingPanelProp
           </Button>
           <div className="flex flex-col gap-2 rounded-xl bg-tile p-4">
             <b>About</b>
-            <p className="text-soft">{film.hook}</p>
+            <p className="text-soft">{film.openingLine}</p>
           </div>
           <b className="mt-1">Up next</b>
         </>
@@ -70,7 +70,7 @@ export function NowWatchingPanel({ isOnWatchPage, onHide }: NowWatchingPanelProp
           <FilmRow
             key={next.id}
             film={next}
-            note={`${next.mood} · ${lengthText(next)}`}
+            note={`${categoryText(next)} · ${lengthText(next)}`}
             onOpen={() => playFilm(next)}
           />
         ))}

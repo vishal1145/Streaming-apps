@@ -12,14 +12,17 @@ const _KINDS_A_RETRY_CANNOT_FIX: ReadonlySet<ErrorKind> = new Set([
   "conflict",
 ]);
 
+export function isWorthRetrying(error: unknown): boolean {
+  return !_KINDS_A_RETRY_CANNOT_FIX.has(describeError(error).kind);
+}
+
 export function guardJob<JobData>(jobName: string, handleJob: JobHandler<JobData>): JobHandler<JobData> {
   return async function runGuardedJob(job) {
     try {
       await handleJob(job);
     } catch (error) {
       reportError(error, `The ${jobName} job failed.`);
-      const { kind, message } = describeError(error);
-      if (_KINDS_A_RETRY_CANNOT_FIX.has(kind)) throw new UnrecoverableError(message);
+      if (!isWorthRetrying(error)) throw new UnrecoverableError(describeError(error).message);
       throw error;
     }
   };

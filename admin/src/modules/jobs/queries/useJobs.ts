@@ -1,16 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notify } from "@/shared/lib/notify";
-import { fetchJobs, fetchWorkers, retryJob } from "../api/jobsApi";
+import { fetchJobBoard, retryJob } from "../api/jobsApi";
 
 const _JOBS_KEY = ["jobs"] as const;
-const _WORKERS_KEY = ["workers"] as const;
+const _LOOK_AGAIN_MS = 4000;
 
-export function useJobs() {
-  return useQuery({ queryKey: _JOBS_KEY, queryFn: fetchJobs });
-}
-
-export function useWorkers() {
-  return useQuery({ queryKey: _WORKERS_KEY, queryFn: fetchWorkers });
+export function useJobBoard() {
+  return useQuery({ queryKey: _JOBS_KEY, queryFn: fetchJobBoard, refetchInterval: _LOOK_AGAIN_MS });
 }
 
 export function useRetryJob() {

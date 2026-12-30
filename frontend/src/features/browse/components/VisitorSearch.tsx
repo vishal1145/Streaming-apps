@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FilmRow, KIND_LABEL, searchFilms, useFilms } from "@/features/catalog";
+import { categoryText, FilmRow, KIND_LABEL, searchFilms, useFilms } from "@/features/catalog";
 import type { Film } from "@/features/catalog";
 import { usePlayFilm } from "@/features/player";
 import { SearchField } from "@/shared/components/form/SearchField";
@@ -37,7 +37,7 @@ export function VisitorSearch() {
               key={film.id}
               film={film}
               shape="poster"
-              note={[KIND_LABEL[film.kind], film.mood, film.language].join(" · ")}
+              note={[KIND_LABEL[film.kind], categoryText(film), film.language].join(" · ")}
               onOpen={() => openSuggestion(film)}
             />
           ))}
