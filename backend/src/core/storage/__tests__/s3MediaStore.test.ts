@@ -2,9 +2,11 @@ import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
+import { text } from "node:stream/consumers";
 import { NoSuchKey, S3Client } from "@aws-sdk/client-s3";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { env } from "@/core/config";
+import { readKeptFile } from "../keptFiles";
 import { mediaStore } from "../mediaStore";
 import { openStoredFile } from "../storedFile";
 
@@ -45,7 +47,8 @@ beforeAll(async () => {
   scratch = await mkdtemp(join(tmpdir(), "kissa-s3-"));
   Object.assign(env, {
     STORAGE_PROVIDER: "s3",
-    MEDIA_ROOT: scratch,
+    MEDIA_ROOT: join(scratch, "media"),
+    KEPT_FILES_ROOT: join(scratch, "kept"),
     S3_REGION: "ap-south-1",
     S3_BUCKET: "films",
     S3_FOLDER: "kissa",
@@ -109,6 +112,18 @@ describe("reading media from S3", () => {
 
     const opened = await openStoredFile(media("artwork", "poster.webp"));
     expect(opened).toMatchObject({ contentType: "image/webp", sizeBytes: 8 });
+    expect(await text(opened.contents)).toBe("contents");
     await expect(openStoredFile(media("artwork", "none.webp"))).rejects.toMatchObject({ kind: "notFound" });
+  });
+
+  it("asks S3 only once for a file that is watched again", async () => {
+    await mediaStore().saveFile(media("videos", "one", "chunk.m4s"), "video");
+    await text((await openStoredFile(media("videos", "one", "chunk.m4s"))).contents);
+    await vi.waitFor(async () => expect(await readKeptFile(media("videos", "one", "chunk.m4s"))).not.toBeNull());
+    files.clear();
+
+    const again = await openStoredFile(media("videos", "one", "chunk.m4s"));
+    expect(again).toMatchObject({ contentType: "video/iso.segment", sizeBytes: 8 });
+    expect(await text(again.contents)).toBe("contents");
   });
 });

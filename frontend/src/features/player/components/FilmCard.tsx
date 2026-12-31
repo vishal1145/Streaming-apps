@@ -6,14 +6,17 @@ import { PlayMark } from "@/shared/components/ui/PlayMark";
 import { ProgressLine } from "@/shared/components/ui/ProgressLine";
 import { Still } from "@/shared/components/ui/Still";
 import { usePlayFilm } from "../hooks/usePlayFilm";
+import { usePrepareOnPoint } from "../hooks/usePrepareOnPoint";
 import type { FilmCardProps } from "../types/cards";
 
 export function FilmCard({ film, place }: FilmCardProps) {
   const playFilm = usePlayFilm();
+  const prepareOnPoint = usePrepareOnPoint();
 
   return (
     <button
       type="button"
+      {...prepareOnPoint(film)}
       onClick={() => playFilm(film)}
       className="group/card drift-on-hover flex min-w-0 cursor-pointer flex-col gap-2 rounded-xl p-1.5 text-left transition-colors hover:bg-tile focus-visible:bg-tile focus-visible:outline-2 focus-visible:outline-accent sm:p-2.5"
     >

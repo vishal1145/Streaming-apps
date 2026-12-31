@@ -10,6 +10,7 @@ import { Still } from "@/shared/components/ui/Still";
 import { APP_ROUTES } from "@/shared/constants/appRoutes";
 import { formatClock } from "@/shared/lib/formatters";
 import { usePlayFilm } from "../hooks/usePlayFilm";
+import { usePrepareOnPoint } from "../hooks/usePrepareOnPoint";
 import { filmsAfter } from "../lib/playback";
 import { usePlayer } from "../store/usePlayer";
 import type { NowWatchingPanelProps } from "../types/props";
@@ -21,6 +22,7 @@ export function NowWatchingPanel({ isOnWatchPage, onHide }: NowWatchingPanelProp
   const seconds = usePlayer((player) => Math.floor(player.seconds));
   const { data: films = [] } = useFilms();
   const playFilm = usePlayFilm();
+  const prepareOnPoint = usePrepareOnPoint();
   if (film === null) return null;
 
   return (
@@ -54,7 +56,7 @@ export function NowWatchingPanel({ isOnWatchPage, onHide }: NowWatchingPanelProp
             </div>
             <SaveButton film={film} />
           </div>
-          <Button type="button" onClick={() => playFilm(film)}>
+          <Button type="button" {...prepareOnPoint(film)} onClick={() => playFilm(film)}>
             <PlayIcon />
             {seconds > 0 ? `Resume from ${formatClock(seconds)}` : "Watch now"}
           </Button>
@@ -71,6 +73,7 @@ export function NowWatchingPanel({ isOnWatchPage, onHide }: NowWatchingPanelProp
             key={next.id}
             film={next}
             note={`${categoryText(next)} · ${lengthText(next)}`}
+            pointHandlers={prepareOnPoint(next)}
             onOpen={() => playFilm(next)}
           />
         ))}

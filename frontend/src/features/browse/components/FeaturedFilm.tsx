@@ -1,13 +1,14 @@
 "use client";
 
 import type { FilmProps } from "@/features/catalog";
-import { usePlayFilm } from "@/features/player";
+import { usePlayFilm, usePrepareOnPoint } from "@/features/player";
 import { PlayIcon } from "@/shared/components/icons/commonIcons";
 import { Button } from "@/shared/components/ui/Button";
 import { Still } from "@/shared/components/ui/Still";
 
 export function FeaturedFilm({ film }: FilmProps) {
   const playFilm = usePlayFilm();
+  const prepareOnPoint = usePrepareOnPoint();
 
   return (
     <section
@@ -24,7 +25,7 @@ export function FeaturedFilm({ film }: FilmProps) {
         <span className="text-sm text-soft">New this week</span>
         <h1 className="text-2xl/tight font-extrabold tracking-tight sm:text-3xl/tight">{film.name}</h1>
         <p className="text-soft">{film.openingLine}</p>
-        <Button type="button" onClick={() => playFilm(film)}>
+        <Button type="button" {...prepareOnPoint(film)} onClick={() => playFilm(film)}>
           <PlayIcon />
           Watch now
         </Button>

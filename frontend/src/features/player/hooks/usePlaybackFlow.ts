@@ -10,6 +10,7 @@ import { useTitleGate } from "../store/useTitleGate";
 import { useArrowSeek } from "./useArrowSeek";
 import { usePlaybackBeats } from "./usePlaybackBeats";
 import { usePlayerKeys } from "./usePlayerKeys";
+import { usePrepareNext } from "./usePrepareNext";
 import { useStepFilm } from "./useStepFilm";
 
 export function usePlaybackFlow(): void {
@@ -21,6 +22,7 @@ export function usePlaybackFlow(): void {
   usePlaybackBeats();
   useArrowSeek();
   usePlayerKeys();
+  usePrepareNext();
 
   const goOn = useEffectEvent(function goOn() {
     const { film } = usePlayer.getState();

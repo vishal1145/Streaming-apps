@@ -2,9 +2,10 @@ import { toAppError } from "@/core/error-handling";
 import type { Film, FilmVideo } from "@/features/catalog";
 import { requestPlayback } from "../api/playbackApi";
 import { AUTOMATIC_LEVEL, NOTHING_LOADED, usePlayer } from "../store/usePlayer";
-import type { OpenStream, Playback } from "../types/player";
+import type { OpenStream, Playback, PreparedPlayback } from "../types/player";
 import { leaveBigScreen } from "./bigScreen";
 import { openStream } from "./openStream";
+import { forgetPreparedVideos, takePreparedVideo } from "./preparedVideos";
 import { forgetSheets, holdFrame, loadSheets } from "./seekPreview";
 import { changeVolume, showSubtitles, videoElement } from "./videoElement";
 
@@ -33,7 +34,7 @@ async function _playWhenAllowed(): Promise<void> {
   }
 }
 
-async function _openPlayback(playback: Playback, startAtSeconds: number, startNumber: number): Promise<void> {
+async function _openPlayback(playback: PreparedPlayback, startAtSeconds: number, startNumber: number): Promise<void> {
   const element = videoElement();
   const stream = await openStream(element, playback.playlistUrl, startAtSeconds, {
     onQualities: (qualities) => usePlayer.setState({ qualities }),
@@ -60,6 +61,22 @@ export function showFilm(film: Film, video: FilmVideo, seconds = 0): void {
   usePlayer.setState({ ...NOTHING_LOADED, film, video, seconds, durationSeconds: video.durationSeconds });
 }
 
+async function _rememberWatchSession(started: Promise<Playback>, startNumber: number): Promise<void> {
+  try {
+    const { watchSessionId } = await started;
+    if (startNumber === _latestStart) usePlayer.setState({ watchSessionId });
+  } catch {
+    return;
+  }
+}
+
+async function _findPlayback(videoId: string, startNumber: number, startAtSeconds?: number): Promise<PreparedPlayback> {
+  const prepared = takePreparedVideo(videoId, startAtSeconds);
+  const started = requestPlayback(videoId);
+  void _rememberWatchSession(started, startNumber);
+  return prepared === null ? started : prepared.catch(() => started);
+}
+
 export async function startFilm(film: Film, video: FilmVideo, startAtSeconds?: number): Promise<void> {
   _latestStart += 1;
   const startNumber = _latestStart;
@@ -69,11 +86,11 @@ export async function startFilm(film: Film, video: FilmVideo, startAtSeconds?: n
   usePlayer.setState({ hasStarted: true, isPlaying: true, isWaiting: true, chosenLevel: AUTOMATIC_LEVEL });
 
   try {
-    const playback = await requestPlayback(video.id);
+    const playback = await _findPlayback(video.id, startNumber, startAtSeconds);
     if (startNumber !== _latestStart) return;
     const seconds = startAtSeconds ?? playback.resumeAtSeconds;
-    const { watchSessionId, scenes, seekFrames } = playback;
-    usePlayer.setState({ watchSessionId, scenes, seekFrames, seconds });
+    const { scenes, seekFrames } = playback;
+    usePlayer.setState({ scenes, seekFrames, seconds });
     await _openPlayback(playback, seconds, startNumber);
   } catch (error) {
     if (startNumber !== _latestStart) return;
@@ -138,6 +155,7 @@ export function playFrom(seconds: number): void {
 export function closePlayer(): void {
   _latestStart += 1;
   _closeStream();
+  forgetPreparedVideos();
   leaveBigScreen();
   usePlayer.setState({ ...NOTHING_LOADED, isLightsOff: false });
 }

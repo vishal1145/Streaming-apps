@@ -21,13 +21,14 @@ const _SEEK_FRAMES_SCHEMA = zod.object({
   framesPerSheet: zod.number().int(),
 });
 
-export const PLAYBACK_SCHEMA = zod.object({
-  watchSessionId: zod.string(),
+export const PREPARED_PLAYBACK_SCHEMA = zod.object({
   playlistUrl: zod.string(),
   resumeAtSeconds: zod.number().int(),
   scenes: zod.array(zod.object({ name: zod.string(), startsAtSeconds: zod.number().int() })),
   seekFrames: _SEEK_FRAMES_SCHEMA.nullable(),
 });
+
+export const PLAYBACK_SCHEMA = PREPARED_PLAYBACK_SCHEMA.extend({ watchSessionId: zod.string() });
 
 const _SIGNATURE_SCHEMA = zod.string().max(_LONGEST_LINK_PART);
 

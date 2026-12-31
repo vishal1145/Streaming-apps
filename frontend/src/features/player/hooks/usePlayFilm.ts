@@ -15,7 +15,7 @@ export function usePlayFilm() {
   const pathname = usePathname();
   const { status } = useSession();
   const openGate = useTitleGate((gate) => gate.open);
-  const { startFromLastPlace } = useStartFilm();
+  const { startFromLastPlace, prepareFromLastPlace, isReady } = useStartFilm();
 
   return function playFilm(film: Film) {
     const [firstVideo] = mainVideosOf(film);
@@ -29,7 +29,9 @@ export function usePlayFilm() {
       return;
     }
     const { film: loadedFilm, isPlaying } = usePlayer.getState();
-    if (loadedFilm?.id === film.id && !isPlaying) startFromLastPlace(film);
+    const isSameFilm = loadedFilm?.id === film.id;
+    if (isSameFilm ? !isPlaying : isOnWatchPage && isReady) startFromLastPlace(film);
+    else prepareFromLastPlace(film);
     router.push(APP_ROUTES.watch(film.slug));
   };
 }

@@ -80,6 +80,17 @@ describe("starting a video", () => {
     expect((await start()).json().data).toMatchObject({ resumeAtSeconds: 42, watchSessionId: SESSION_ID });
   });
 
+  it("prepares a video without counting a view", async () => {
+    const address = `/playback/videos/${VIDEO_ID}/prepared`;
+    expect((await server.inject({ url: address })).statusCode).toBe(401);
+
+    caller = VIEWER;
+    const { data } = (await server.inject({ url: address })).json();
+    expect(data).toMatchObject({ resumeAtSeconds: 42, playlistUrl: expect.stringContaining("/main.m3u8") });
+    expect(data).not.toHaveProperty("watchSessionId");
+    expect(playbackRepository.openWatchSession).not.toHaveBeenCalled();
+  });
+
   it("sends signed addresses of the seek frames, and none when there are no frames", async () => {
     caller = VIEWER;
     expect((await start()).json().data.seekFrames).toBeNull();

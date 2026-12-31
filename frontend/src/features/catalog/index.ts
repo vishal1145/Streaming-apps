@@ -13,4 +13,4 @@ export {
 export { searchFilms } from "./lib/searchFilms";
 export { useFilms } from "./queries/useFilms";
 export { useHomeRows } from "./queries/useHomeRows";
-export type { Film, FilmKind, FilmProps, FilmVideo, HomeRow } from "./types/film";
+export type { Film, FilmKind, FilmProps, FilmVideo, HomeRow, PointHandlers } from "./types/film";

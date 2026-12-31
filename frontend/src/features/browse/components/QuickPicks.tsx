@@ -1,6 +1,6 @@
 "use client";
 
-import { usePlayFilm } from "@/features/player";
+import { usePlayFilm, usePrepareOnPoint } from "@/features/player";
 import { Still } from "@/shared/components/ui/Still";
 import type { FilmListProps } from "../types/props";
 
@@ -8,6 +8,7 @@ const _PICKS_SHOWN = 8;
 
 export function QuickPicks({ films }: FilmListProps) {
   const playFilm = usePlayFilm();
+  const prepareOnPoint = usePrepareOnPoint();
   if (films.length === 0) return <p className="text-soft">No films in this filter yet.</p>;
 
   return (
@@ -16,6 +17,7 @@ export function QuickPicks({ films }: FilmListProps) {
         <button
           key={film.id}
           type="button"
+          {...prepareOnPoint(film)}
           onClick={() => playFilm(film)}
           className="flex h-14 min-w-0 cursor-pointer items-center gap-3 overflow-hidden rounded-lg bg-tile pr-2.5 text-left transition-colors hover:bg-raised focus-visible:outline-2 focus-visible:outline-accent"
         >

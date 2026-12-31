@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { DeleteObjectCommand, DeleteObjectsCommand, paginateListObjectsV2, PutObjectCommand } from "@aws-sdk/client-s3";
 import { contentTypeOf } from "./contentType";
 import type { MediaStore } from "./interfaces/MediaStore";
+import { forgetKeptFiles } from "./keptFiles";
 import { s3Client, s3Settings } from "./s3Client";
 import { s3KeyOf } from "./s3Key";
 
@@ -66,15 +67,18 @@ export const s3MediaStore: MediaStore = {
 
   async removeFile(filePath) {
     await s3Client().send(new DeleteObjectCommand({ Bucket: s3Settings().bucket, Key: s3KeyOf(filePath) }));
+    await forgetKeptFiles(filePath);
     await rm(filePath, { force: true });
   },
 
   async removeFolder(folderPath) {
     await _removeMatching(folderPath, () => true);
+    await forgetKeptFiles(folderPath);
     await rm(folderPath, { recursive: true, force: true });
   },
 
   async removeOtherFolders(folderPath, namesToKeep) {
     await _removeMatching(folderPath, (pathInFolder) => !namesToKeep.includes(pathInFolder.split("/")[0] ?? ""));
+    await forgetKeptFiles(folderPath);
   },
 };

@@ -3,6 +3,7 @@ import { env } from "@/core/config";
 import type { S3Settings } from "./types/media";
 
 const _MOST_CONNECTIONS = 500;
+const _WAIT_FOR_ADDRESS_MS = 3000;
 
 let _client: S3Client | null = null;
 
@@ -14,7 +15,9 @@ function _required(value: string | undefined, name: string): string {
 export function s3Client(): S3Client {
   _client ??= new S3Client({
     region: _required(env.S3_REGION, "S3_REGION"),
-    requestHandler: { httpsAgent: { maxSockets: _MOST_CONNECTIONS } },
+    requestHandler: {
+      httpsAgent: { maxSockets: _MOST_CONNECTIONS, autoSelectFamilyAttemptTimeout: _WAIT_FOR_ADDRESS_MS },
+    },
     credentials: {
       accessKeyId: _required(env.S3_ACCESS_KEY_ID, "S3_ACCESS_KEY_ID"),
       secretAccessKey: _required(env.S3_SECRET_ACCESS_KEY, "S3_SECRET_ACCESS_KEY"),

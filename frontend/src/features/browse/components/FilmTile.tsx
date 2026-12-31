@@ -2,16 +2,18 @@
 
 import { filmNote, FilmPoster, isFreeToWatch, KIND_LABEL } from "@/features/catalog";
 import type { FilmProps } from "@/features/catalog";
-import { usePlayFilm } from "@/features/player";
+import { usePlayFilm, usePrepareOnPoint } from "@/features/player";
 import { PlayMark } from "@/shared/components/ui/PlayMark";
 
 export function FilmTile({ film }: FilmProps) {
   const playFilm = usePlayFilm();
+  const prepareOnPoint = usePrepareOnPoint();
 
   return (
     <button
       type="button"
       aria-label={`${film.name}, ${KIND_LABEL[film.kind]}`}
+      {...prepareOnPoint(film)}
       onClick={() => playFilm(film)}
       className="group/tile shelf-item cursor-pointer rounded-xl p-2 text-left transition-colors hover:bg-tile focus-visible:bg-tile focus-visible:outline-2 focus-visible:outline-accent sm:p-3"
     >
