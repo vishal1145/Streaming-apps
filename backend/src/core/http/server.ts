@@ -10,7 +10,7 @@ import {
 import * as zod from "zod";
 import { env } from "@/core/config";
 import { sendErrorReply, sendUnknownAddressReply } from "@/core/error-handling";
-import { logger } from "@/core/logging";
+import { requestLogger } from "@/core/logging";
 import { ERROR_REPLY_SCHEMA } from "./schemas";
 import type { ApiServer } from "./types/server";
 
@@ -20,11 +20,10 @@ const _API_DESCRIPTION = {
   info: { title: "Kissa Originals API", version: "0.1.0" },
   components: { schemas: { ErrorReply: zod.toJSONSchema(ERROR_REPLY_SCHEMA) as Record<string, unknown> } },
 };
-const _STOP_SIGNALS = ["SIGINT", "SIGTERM"] as const;
 
 export function createServer(): ApiServer {
   const server: ApiServer = Fastify({
-    loggerInstance: logger as FastifyBaseLogger,
+    loggerInstance: requestLogger as FastifyBaseLogger,
     trustProxy: env.TRUST_PROXY,
     bodyLimit: _LARGEST_JSON_BODY_BYTES,
     genReqId: () => randomUUID(),
@@ -43,12 +42,4 @@ export function addErrorReplies(server: ApiServer): void {
 
 export async function addApiDescription(server: ApiServer): Promise<void> {
   await server.register(fastifySwagger, { openapi: _API_DESCRIPTION, transform: jsonSchemaTransform });
-}
-
-export function closeOnStopSignal(server: ApiServer): void {
-  for (const signal of _STOP_SIGNALS) {
-    process.once(signal, function finishOpenRequestsThenStop() {
-      void server.close();
-    });
-  }
 }

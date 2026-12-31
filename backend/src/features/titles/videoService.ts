@@ -1,6 +1,5 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
 import { invalidInput, notFound } from "@/core/error-handling";
-import { resolveInside, videoFolder } from "@/core/storage";
+import { mediaStore, resolveInside, videoFolder } from "@/core/storage";
 import { recordChange } from "@/features/audit-log";
 import { toWebVtt } from "./toWebVtt";
 import type { SceneList, VideoChange, VideoWanted } from "./types/video";
@@ -59,7 +58,7 @@ export async function changeVideo(videoId: string, change: VideoChange, actorId:
 
 export async function deleteVideo(videoId: string, actorId: string): Promise<void> {
   const { name, title } = await videoRepository.deleteVideo(videoId);
-  await rm(videoFolder(videoId), { recursive: true, force: true });
+  await mediaStore().removeFolder(videoFolder(videoId));
   const summary = `${title.name} · ${name}`;
   await recordChange({ actorId, action: "deleted", subjectKind: "video", subjectId: videoId, summary });
 }
@@ -77,15 +76,13 @@ export async function saveSubtitle(
   const webVtt = toWebVtt(text);
   await _recordVideoChange(videoId, `added ${label} subtitles to`, actorId);
 
-  const folder = resolveInside(videoFolder(videoId), _SUBTITLES);
   const filePath = `${language}-${Date.now().toString(36)}.vtt`;
-  await mkdir(folder, { recursive: true });
-  await writeFile(resolveInside(folder, filePath), webVtt);
+  await mediaStore().saveFile(resolveInside(videoFolder(videoId), _SUBTITLES, filePath), webVtt);
   await videoRepository.saveSubtitle({ videoId, language, label, filePath });
 }
 
 export async function deleteSubtitle(videoId: string, language: string, actorId: string): Promise<void> {
   const filePath = await videoRepository.deleteSubtitle(videoId, language);
-  await rm(resolveInside(videoFolder(videoId), _SUBTITLES, filePath), { force: true });
+  await mediaStore().removeFile(resolveInside(videoFolder(videoId), _SUBTITLES, filePath));
   await _recordVideoChange(videoId, `removed ${language} subtitles from`, actorId);
 }

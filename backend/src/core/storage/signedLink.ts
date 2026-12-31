@@ -1,16 +1,21 @@
+import { createHmac } from "node:crypto";
 import { env } from "@/core/config";
-import { hasExpired, hashSecret, matchesSecretHash } from "@/shared/lib";
+import { hasExpired, isSameSecret } from "@/shared/lib";
 
 const _MS_PER_SECOND = 1000;
 const _SIGNATURE_PARTS = 2;
+const _HASH_LETTERS = 22;
 
-function _signedText(path: string, expiresAtSeconds: number): string {
-  return `${path}\n${expiresAtSeconds}`;
+function _linkHash(path: string, expiresAtSeconds: number): string {
+  return createHmac("sha256", env.SESSION_SECRET)
+    .update(`${path}\n${expiresAtSeconds}`)
+    .digest("base64url")
+    .slice(0, _HASH_LETTERS);
 }
 
 export function signLink(path: string, expiresAt: Date): string {
   const expiresAtSeconds = Math.floor(expiresAt.getTime() / _MS_PER_SECOND);
-  return `${expiresAtSeconds}.${hashSecret(_signedText(path, expiresAtSeconds), env.SESSION_SECRET)}`;
+  return `${expiresAtSeconds}.${_linkHash(path, expiresAtSeconds)}`;
 }
 
 export function isLinkSignatureValid(path: string, signature: string): boolean {
@@ -19,5 +24,5 @@ export function isLinkSignatureValid(path: string, signature: string): boolean {
   if (parts.length !== _SIGNATURE_PARTS || expiryText === undefined || linkHash === undefined) return false;
   const expiresAtSeconds = Number(expiryText);
   if (!Number.isSafeInteger(expiresAtSeconds) || hasExpired(new Date(expiresAtSeconds * _MS_PER_SECOND))) return false;
-  return matchesSecretHash(_signedText(path, expiresAtSeconds), linkHash, env.SESSION_SECRET);
+  return isSameSecret(linkHash, _linkHash(path, expiresAtSeconds));
 }

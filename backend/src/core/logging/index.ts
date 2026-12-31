@@ -1,1 +1,1 @@
-export { logger } from "./logger";
+export { logger, requestLogger } from "./logger";

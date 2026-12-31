@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { rm, writeFile } from "node:fs/promises";
 import { notFound } from "@/core/error-handling";
-import { artworkFolder, resolveInside } from "@/core/storage";
+import { artworkFolder, mediaStore, resolveInside } from "@/core/storage";
 import { recordChange } from "@/features/audit-log";
 import { readImageType } from "./readImageType";
 import { imageNotAccepted } from "./titleErrors";
@@ -20,14 +19,14 @@ export async function replaceArtwork(
   if (title === null) throw notFound("That title");
 
   const fileName = `${titleId}-${kind}-${randomUUID()}.${imageType}`;
-  await writeFile(resolveInside(artworkFolder(), fileName), image);
+  await mediaStore().saveFile(resolveInside(artworkFolder(), fileName), image);
   await titleRepository.changeArtwork(
     titleId,
     kind === "poster" ? { posterPath: fileName } : { backdropPath: fileName },
   );
 
   const olderFile = kind === "poster" ? title.posterPath : title.backdropPath;
-  if (olderFile !== null) await rm(resolveInside(artworkFolder(), olderFile), { force: true });
+  if (olderFile !== null) await mediaStore().removeFile(resolveInside(artworkFolder(), olderFile));
   await recordChange({
     actorId,
     action: `changed the ${kind} of`,

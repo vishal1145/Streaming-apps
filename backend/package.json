@@ -9,17 +9,14 @@
   },
   "scripts": {
     "dev": "tsx watch --env-file=.env src/app/api.ts",
-    "dev:worker": "tsx watch --env-file=.env src/app/worker.ts",
-    "dev:scheduler": "tsx watch --env-file=.env src/app/scheduler.ts",
-    "build": "tsup",
-    "start": "node --env-file=.env dist/api.js",
-    "start:worker": "node --env-file=.env dist/worker.js",
-    "start:scheduler": "node --env-file=.env dist/scheduler.js",
+    "start": "tsx --env-file=.env src/app/api.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "sample:films": "tsx --env-file=.env scripts/addSampleFilms.ts",
     "preview:files": "tsx --env-file=.env scripts/addPreviewFiles.ts",
+    "storage:check": "tsx --env-file=.env scripts/checkStorage.ts",
+    "storage:move": "tsx --env-file=.env scripts/moveMediaToS3.ts",
     "contract": "tsx scripts/writeContract.ts",
     "postinstall": "prisma generate --config prisma7.config.ts",
     "prisma:validate": "prisma validate --config prisma7.config.ts",
@@ -29,6 +26,7 @@
     "prisma:studio": "prisma studio --config prisma7.config.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1199.0",
     "@bull-board/api": "^9.15.1",
     "@bull-board/fastify": "^9.15.1",
     "@fastify/cookie": "^11.1.6",
@@ -48,6 +46,7 @@
     "nodemailer": "^11.4.0",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
+    "tsx": "^4.23.18",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -58,8 +57,6 @@
     "openapi-typescript": "^7.13.0",
     "pino-pretty": "^13.2.0",
     "prisma": "^7.10.1",
-    "tsup": "^9.0.0",
-    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

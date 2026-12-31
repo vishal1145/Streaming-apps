@@ -1,6 +1,5 @@
-import { rm } from "node:fs/promises";
 import { notFound } from "@/core/error-handling";
-import { artworkAddress, artworkFolder, resolveInside, videoFolder } from "@/core/storage";
+import { artworkAddress, artworkFolder, mediaStore, resolveInside, videoFolder } from "@/core/storage";
 import { recordChange } from "@/features/audit-log";
 import { slugify } from "@/shared/lib";
 import { titleNeedsVideo } from "./titleErrors";
@@ -87,8 +86,8 @@ export async function deleteTitle(titleId: string, actorId: string): Promise<voi
   const { name, videos, posterPath, backdropPath } = await titleRepository.deleteTitle(titleId);
   const artwork = [posterPath, backdropPath].filter((fileName) => fileName !== null);
   await Promise.all([
-    ...videos.map((video) => rm(videoFolder(video.id), { recursive: true, force: true })),
-    ...artwork.map((fileName) => rm(resolveInside(artworkFolder(), fileName), { force: true })),
+    ...videos.map((video) => mediaStore().removeFolder(videoFolder(video.id))),
+    ...artwork.map((fileName) => mediaStore().removeFile(resolveInside(artworkFolder(), fileName))),
   ]);
   await recordChange({ actorId, action: "deleted", subjectKind: "title", subjectId: titleId, summary: name });
 }
