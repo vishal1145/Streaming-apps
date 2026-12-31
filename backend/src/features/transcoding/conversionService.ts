@@ -1,7 +1,7 @@
-import { readdir, rm } from "node:fs/promises";
+import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { AppError, describeError, isWorthRetrying, reportError } from "@/core/error-handling";
-import { resolveInside, uploadFolder, videoFolder } from "@/core/storage";
+import { mediaStore, resolveInside, uploadFolder, videoFolder } from "@/core/storage";
 import { readWantedQualities } from "@/features/settings";
 import type { JobHandler } from "@/core/queue";
 import * as conversionRepository from "./conversionRepository";
@@ -18,6 +18,8 @@ import type {
   FinishedQuality,
   SourceVideo,
 } from "./types/conversion";
+
+const _SUBTITLES = "subtitles";
 
 function _progressNoter(jobId: string, step: ConversionStep) {
   let lastPercent = -1;
@@ -39,13 +41,15 @@ async function _makeQuality(
   source: SourceVideo,
   plan: EncodingPlan,
 ): Promise<FinishedQuality> {
+  const outputFolder = join(videoFolder(ticket.videoId), ticket.uploadId, plan.name);
   const encoded = await encodeQuality({
     source,
     plan,
     sourcePath: resolveInside(uploadFolder(), ticket.sourcePath),
-    outputFolder: join(videoFolder(ticket.videoId), ticket.uploadId, plan.name),
+    outputFolder,
     onProgress: _progressNoter(ticket.jobId, plan.step),
   });
+  await mediaStore().publishFolder(outputFolder);
   return {
     qualityPixels: plan.heightPixels,
     playlistPath: _playlistPathOf(ticket.uploadId, plan.name),
@@ -84,9 +88,8 @@ async function _makeQualities(
 
 async function _removeOlderFiles({ videoId, uploadId, sourcePath }: ConversionTicket): Promise<void> {
   const folder = videoFolder(videoId);
-  const folderNames = await readdir(folder);
-  const older = folderNames.filter((name) => name !== uploadId && name !== "subtitles");
-  await Promise.all(older.map((name) => rm(join(folder, name), { recursive: true, force: true })));
+  await mediaStore().removeOtherFolders(folder, [uploadId, _SUBTITLES]);
+  await mediaStore().removeWorkingCopy(join(folder, uploadId));
 
   const original = resolveInside(uploadFolder(), sourcePath);
   await rm(original, { force: true });
@@ -116,7 +119,7 @@ function _plainReason(error: unknown): string {
 
 async function _recordFailure({ jobId, videoId }: ConversionTicket, error: unknown, isLastTry: boolean): Promise<void> {
   if (!(await conversionRepository.doesVideoExist(videoId))) {
-    await rm(videoFolder(videoId), { recursive: true, force: true });
+    await mediaStore().removeFolder(videoFolder(videoId));
     return;
   }
   if (isLastTry) await conversionRepository.failJob(jobId, videoId, _plainReason(error));

@@ -12,6 +12,6 @@ export {
 export { describeError, STATUS_BY_ERROR_KIND } from "./describeError";
 export { sendErrorReply, sendUnknownAddressReply } from "./httpErrorHandler";
 export { guardJob, isWorthRetrying } from "./jobErrorHandler";
-export { stopOnUnexpectedFailure } from "./processErrorHandler";
+export { stopOnSignal, stopOnUnexpectedFailure } from "./processErrorHandler";
 export { reportError } from "./reportError";
 export type { ErrorDescription, ErrorKind } from "./types/error";

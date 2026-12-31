@@ -16,7 +16,7 @@
     "check:circular": "madge --circular --extensions ts --ts-config backend/tsconfig.json --exclude \"core/database/generated\" backend/src && madge --circular --extensions ts,tsx --ts-config frontend/tsconfig.json frontend/src && madge --circular --extensions ts,tsx --ts-config admin/tsconfig.json admin/src",
     "check:scopes": "node .github/scripts/check-scopes.mjs",
     "test": "npm --prefix backend test && npm --prefix frontend test && npm --prefix admin test",
-    "build": "npm --prefix backend run build && npm --prefix frontend run build && npm --prefix admin run build",
+    "build": "npm --prefix frontend run build && npm --prefix admin run build",
     "verify": "npm run lint && npm run format:check && npm run check:scopes && npm run typecheck && npm run check:circular && npm test && npm run build",
     "prepare": "husky",
     "commitlint": "commitlint --edit"

@@ -33,4 +33,9 @@ describe("loadEnv", () => {
   it("reads the owner's email in lower case", () => {
     expect(loadEnv({ SUPER_ADMIN_EMAIL: "Owner@Example.com" }).SUPER_ADMIN_EMAIL).toBe("owner@example.com");
   });
+
+  it("asks for every S3 setting only when S3 is used", () => {
+    expect(loadEnv({}).STORAGE_PROVIDER).toBe("local");
+    expect(() => loadEnv({ STORAGE_PROVIDER: "s3", S3_REGION: "ap-south-1" })).toThrow("S3_BUCKET");
+  });
 });

@@ -3,6 +3,8 @@ import * as zod from "zod";
 const _DEVELOPMENT_SESSION_SECRET = "development-only-session-secret-change-me";
 const _DEVELOPMENT_DATABASE_URL = "postgresql://kissa:kissa@localhost:5432/kissa?schema=public";
 const _SHORTEST_SESSION_SECRET = 32;
+const _PLAIN_FOLDER_NAME = /^[\w-]+$/u;
+const _NEEDED_FOR_S3 = ["S3_REGION", "S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"] as const;
 
 export const ENV_SCHEMA = zod
   .object({
@@ -20,6 +22,12 @@ export const ENV_SCHEMA = zod
     SESSION_DAYS: zod.coerce.number().int().positive().default(30),
     MEDIA_ROOT: zod.string().min(1).default("./data/media"),
     UPLOAD_ROOT: zod.string().min(1).default("./data/uploads"),
+    STORAGE_PROVIDER: zod.enum(["local", "s3"]).default("local"),
+    S3_REGION: zod.string().min(1).optional(),
+    S3_BUCKET: zod.string().min(1).optional(),
+    S3_FOLDER: zod.string().regex(_PLAIN_FOLDER_NAME).default("kissa-originals"),
+    S3_ACCESS_KEY_ID: zod.string().min(1).optional(),
+    S3_SECRET_ACCESS_KEY: zod.string().min(1).optional(),
     FFMPEG_PATH: zod.string().min(1).default("ffmpeg"),
     FFPROBE_PATH: zod.string().min(1).default("ffprobe"),
     ENCODER_PRESET: zod.enum(["ultrafast", "veryfast", "fast", "medium", "slow"]).default("veryfast"),
@@ -40,6 +48,14 @@ export const ENV_SCHEMA = zod
         path: ["GOOGLE_CLIENT_ID"],
         message: "Set both Google settings, or neither.",
       });
+    }
+  })
+  .superRefine(function requireEveryS3Setting(env, context) {
+    if (env.STORAGE_PROVIDER !== "s3") return;
+    for (const name of _NEEDED_FOR_S3) {
+      if (env[name] === undefined) {
+        context.addIssue({ code: "custom", path: [name], message: "Set this when STORAGE_PROVIDER is s3." });
+      }
     }
   })
   .superRefine(function requireRealSecretsInProduction(env, context) {

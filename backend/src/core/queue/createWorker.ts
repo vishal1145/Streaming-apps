@@ -8,5 +8,5 @@ export function createWorker<JobData>(
   handleJob: JobHandler<JobData>,
   jobsAtOnce = 1,
 ): Worker<JobData> {
-  return new Worker<JobData>(name, handleJob, { connection: queueConnection, concurrency: jobsAtOnce });
+  return new Worker<JobData>(name, handleJob, { connection: queueConnection, concurrency: jobsAtOnce, autorun: false });
 }

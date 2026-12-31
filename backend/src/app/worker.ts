@@ -1,14 +1,11 @@
 import { env } from "@/core/config";
-import { database } from "@/core/database";
-import { guardJob, reportError, stopOnUnexpectedFailure } from "@/core/error-handling";
-import { logger } from "@/core/logging";
+import { guardJob, reportError } from "@/core/error-handling";
 import { createWorker, QUEUE_NAMES } from "@/core/queue";
-import { prepareFolders } from "@/core/storage";
 import { checkEncoder, convertVideo, reportWorkerIsAlive } from "@/features/transcoding";
 import type { ConversionJobData } from "@/features/transcoding";
+import type { RunningPart } from "./types/running";
 
 const _REPORT_EVERY_MS = 15_000;
-const _STOP_SIGNALS = ["SIGINT", "SIGTERM"] as const;
 
 async function _reportIn(): Promise<void> {
   try {
@@ -18,22 +15,20 @@ async function _reportIn(): Promise<void> {
   }
 }
 
-await checkEncoder();
-await prepareFolders();
-const _worker = createWorker<ConversionJobData>(
-  QUEUE_NAMES.transcoding,
-  guardJob("conversion", convertVideo),
-  env.VIDEOS_AT_ONCE,
-);
+export async function startWorker(): Promise<RunningPart> {
+  await checkEncoder();
+  const worker = createWorker<ConversionJobData>(
+    QUEUE_NAMES.transcoding,
+    guardJob("conversion", convertVideo),
+    env.VIDEOS_AT_ONCE,
+  );
+  void worker.run();
+  const reports = setInterval(() => void _reportIn(), _REPORT_EVERY_MS);
+  await _reportIn();
 
-async function _finishThenStop(): Promise<void> {
-  await _worker.close();
-  await database.$disconnect();
-  process.exit();
+  async function close(isUrgent: boolean): Promise<void> {
+    clearInterval(reports);
+    await worker.close(isUrgent);
+  }
+  return { finish: () => close(false), stopNow: () => close(true) };
 }
-
-for (const signal of _STOP_SIGNALS) process.once(signal, () => void _finishThenStop());
-stopOnUnexpectedFailure(() => _worker.close(true));
-setInterval(() => void _reportIn(), _REPORT_EVERY_MS);
-await _reportIn();
-logger.info("Worker started. It converts uploaded videos.");
