@@ -39,24 +39,28 @@ function _describeSeekFrames({ folderPath, ...frames }: StoredSeekFrames, mediaA
   return { ...frames, sheetUrls };
 }
 
-export async function startPlayback(videoId: string, { session, country, device }: Viewer) {
-  const video = await _findWatchableVideo(videoId, session);
+export async function preparePlayback(videoId: string, session: SessionIdentity | null) {
   const userId = session?.userId ?? null;
+  const [video, resumeAtSeconds] = await Promise.all([
+    _findWatchableVideo(videoId, session),
+    userId === null ? 0 : playbackRepository.findPlace(userId, videoId),
+  ]);
   const linkExpiresAt = secondsFromNow(_LINK_WORKS_FOR_SECONDS + video.durationSeconds);
   const signature = signLink(_signedAddress(videoId), linkExpiresAt);
   const mediaAddress = `${env.API_PUBLIC_URL}/media/${signature}/${videoId}`;
-
-  const [watchSessionId, resumeAtSeconds] = await Promise.all([
-    playbackRepository.openWatchSession({ videoId, userId, country, device }),
-    userId === null ? 0 : playbackRepository.findPlace(userId, videoId),
-  ]);
   return {
-    watchSessionId,
     resumeAtSeconds,
     playlistUrl: `${mediaAddress}/main.m3u8`,
     scenes: [...video.scenes],
     seekFrames: video.seekFrames && _describeSeekFrames(video.seekFrames, mediaAddress),
   };
+}
+
+export async function startPlayback(videoId: string, { session, country, device }: Viewer) {
+  const prepared = await preparePlayback(videoId, session);
+  const userId = session?.userId ?? null;
+  const watchSessionId = await playbackRepository.openWatchSession({ videoId, userId, country, device });
+  return { ...prepared, watchSessionId };
 }
 
 export async function recordBeat(

@@ -1,15 +1,12 @@
 import type Hls from "hls.js";
 import { usualHeight } from "../lib/streamQuality";
-import { AUTOMATIC_LEVEL } from "../store/usePlayer";
 import type { OpenStream, StreamEvents, StreamQuality } from "../types/player";
-import { limitToScreen } from "./limitToScreen";
+import { closePlayerOf, loadPlayerCode, takePlayer } from "./streamPlayer";
 
 const _HLS_TYPE = "application/vnd.apple.mpegurl";
 const _LINK_EXPIRED_STATUS = 403;
 const _MOST_RECOVERIES = 4;
 const _WAIT_BEFORE_RECOVERY_MS = 1500;
-const _BUFFER_AHEAD_SECONDS = 30;
-const _BUFFER_BEHIND_SECONDS = 30;
 
 function _readQualities(hls: Hls): StreamQuality[] {
   return hls.levels.map((size, level) => ({ level, label: `${usualHeight(size)}p` })).reverse();
@@ -34,21 +31,13 @@ export async function openStream(
   startAtSeconds: number,
   events: StreamEvents,
 ): Promise<OpenStream> {
-  const { default: HlsPlayer } = await import("hls.js");
+  const HlsPlayer = await loadPlayerCode();
   if (!HlsPlayer.isSupported()) {
     if (videoElement.canPlayType(_HLS_TYPE) === "") events.onFailure();
     return _openNatively(videoElement, playlistUrl, events);
   }
 
-  const hls = new HlsPlayer({
-    startPosition: startAtSeconds,
-    startLevel: AUTOMATIC_LEVEL,
-    capLevelToPlayerSize: true,
-    capLevelController: limitToScreen(HlsPlayer),
-    maxBufferLength: _BUFFER_AHEAD_SECONDS,
-    maxMaxBufferLength: _BUFFER_AHEAD_SECONDS,
-    backBufferLength: _BUFFER_BEHIND_SECONDS,
-  });
+  const hls = takePlayer(HlsPlayer, playlistUrl, startAtSeconds);
   let recoveries = 0;
 
   hls.on(HlsPlayer.Events.MANIFEST_PARSED, () => events.onQualities(_readQualities(hls)));
@@ -75,12 +64,13 @@ export async function openStream(
       );
   });
 
-  hls.loadSource(playlistUrl);
+  if (hls.url === null) hls.loadSource(playlistUrl);
+  if (hls.levels.length > 0) events.onQualities(_readQualities(hls));
   hls.attachMedia(videoElement);
   return {
     chooseLevel(level) {
       hls.nextLevel = level;
     },
-    close: () => hls.destroy(),
+    close: () => closePlayerOf(hls),
   };
 }

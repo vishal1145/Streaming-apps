@@ -3,6 +3,16 @@ import type { Film, FilmVideo } from "@/features/catalog";
 
 export type Playback = DataOf<"/playback/videos/{videoId}/start", "post">;
 
+export type PreparedPlayback = DataOf<"/playback/videos/{videoId}/prepared">;
+
+export type PreparedVideo = Readonly<{
+  playback: Promise<PreparedPlayback>;
+  startAtSeconds: number | undefined;
+  preparedAt: number;
+}>;
+
+export type StartingPoint = Readonly<{ video: FilmVideo; startAtSeconds?: number }>;
+
 export type Scene = Playback["scenes"][number];
 
 export type SeekFrames = NonNullable<Playback["seekFrames"]>;

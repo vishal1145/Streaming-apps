@@ -865,6 +865,61 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/playback/videos/{videoId}/prepared": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: {
+            readonly parameters: {
+                readonly query?: never;
+                readonly header?: never;
+                readonly path: {
+                    readonly videoId: string;
+                };
+                readonly cookie?: never;
+            };
+            readonly requestBody?: never;
+            readonly responses: {
+                /** @description Default Response */
+                readonly 200: {
+                    headers: {
+                        readonly [name: string]: unknown;
+                    };
+                    content: {
+                        readonly "application/json": {
+                            readonly data: {
+                                readonly playlistUrl: string;
+                                readonly resumeAtSeconds: number;
+                                readonly scenes: readonly {
+                                    readonly name: string;
+                                    readonly startsAtSeconds: number;
+                                }[];
+                                readonly seekFrames: {
+                                    readonly frameCount: number;
+                                    readonly frameHeight: number;
+                                    readonly framesPerRow: number;
+                                    readonly framesPerSheet: number;
+                                    readonly frameWidth: number;
+                                    readonly secondsBetween: number;
+                                    readonly sheetUrls: readonly string[];
+                                } | null;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/playback/videos/{videoId}/start": {
         readonly parameters: {
             readonly query?: never;

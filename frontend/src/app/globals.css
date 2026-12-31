@@ -215,7 +215,15 @@ body {
 .loading-ring {
   border: 4px solid rgb(255 255 255 / 0.25);
   border-top-color: #fff;
-  animation: loading-ring 0.9s linear infinite;
+  animation:
+    loading-ring 0.9s linear infinite,
+    appear-late 0.2s 0.4s backwards;
+}
+
+@keyframes appear-late {
+  from {
+    opacity: 0;
+  }
 }
 
 @keyframes loading-ring {

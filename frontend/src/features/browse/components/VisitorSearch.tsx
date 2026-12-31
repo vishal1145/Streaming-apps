@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { categoryText, FilmRow, KIND_LABEL, searchFilms, useFilms } from "@/features/catalog";
 import type { Film } from "@/features/catalog";
-import { usePlayFilm } from "@/features/player";
+import { usePlayFilm, usePrepareOnPoint } from "@/features/player";
 import { SearchField } from "@/shared/components/form/SearchField";
 import { SEARCH_LABEL } from "../lib/searchLabel";
 
@@ -13,6 +13,7 @@ export function VisitorSearch() {
   const [searchText, setSearchText] = useState("");
   const { data: films = [] } = useFilms();
   const playFilm = usePlayFilm();
+  const prepareOnPoint = usePrepareOnPoint();
   const suggestions = searchFilms(films, searchText).slice(0, _MOST_SUGGESTIONS);
 
   function openSuggestion(film: Film | undefined) {
@@ -38,6 +39,7 @@ export function VisitorSearch() {
               film={film}
               shape="poster"
               note={[KIND_LABEL[film.kind], categoryText(film), film.language].join(" · ")}
+              pointHandlers={prepareOnPoint(film)}
               onOpen={() => openSuggestion(film)}
             />
           ))}

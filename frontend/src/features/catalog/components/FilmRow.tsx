@@ -2,10 +2,11 @@ import { Still } from "@/shared/components/ui/Still";
 import type { FilmRowProps } from "../types/film";
 import { FilmPoster } from "./FilmPoster";
 
-export function FilmRow({ film, note, shape = "still", onOpen, children }: FilmRowProps) {
+export function FilmRow({ film, note, shape = "still", pointHandlers, onOpen, children }: FilmRowProps) {
   return (
     <button
       type="button"
+      {...pointHandlers}
       onClick={onOpen}
       className="flex w-full cursor-pointer items-center gap-3 rounded-lg p-1.5 text-left hover:bg-tile focus-visible:outline-2 focus-visible:outline-accent"
     >

@@ -9,5 +9,6 @@ export { WatchScreen } from "./components/WatchScreen";
 export { closePlayer } from "./engine/playerControls";
 export { usePlaybackFlow } from "./hooks/usePlaybackFlow";
 export { usePlayFilm } from "./hooks/usePlayFilm";
+export { usePrepareOnPoint } from "./hooks/usePrepareOnPoint";
 export { useResumeLastFilm } from "./hooks/useResumeLastFilm";
 export { usePlayer } from "./store/usePlayer";

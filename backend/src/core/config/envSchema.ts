@@ -22,6 +22,8 @@ export const ENV_SCHEMA = zod
     SESSION_DAYS: zod.coerce.number().int().positive().default(30),
     MEDIA_ROOT: zod.string().min(1).default("./data/media"),
     UPLOAD_ROOT: zod.string().min(1).default("./data/uploads"),
+    KEPT_FILES_ROOT: zod.string().min(1).default("./data/kept"),
+    KEPT_FILES_MEGABYTES: zod.coerce.number().int().min(0).default(2048),
     STORAGE_PROVIDER: zod.enum(["local", "s3"]).default("local"),
     S3_REGION: zod.string().min(1).optional(),
     S3_BUCKET: zod.string().min(1).optional(),

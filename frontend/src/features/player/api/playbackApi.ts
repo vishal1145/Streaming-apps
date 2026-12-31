@@ -1,5 +1,9 @@
 import { api } from "@/core/http";
-import type { Playback } from "../types/player";
+import type { Playback, PreparedPlayback } from "../types/player";
+
+export function requestPreparedPlayback(videoId: string): Promise<PreparedPlayback> {
+  return api.get("/playback/videos/{videoId}/prepared", { path: { videoId } });
+}
 
 export function requestPlayback(videoId: string): Promise<Playback> {
   return api.post("/playback/videos/{videoId}/start", { path: { videoId } });

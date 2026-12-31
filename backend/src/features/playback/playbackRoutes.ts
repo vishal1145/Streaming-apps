@@ -1,7 +1,13 @@
 import type { FastifyRequest } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { dataReply, NOTHING_REPLY, sendData, sendNothing } from "@/core/http";
-import { BEAT_BODY_SCHEMA, PLAYBACK_SCHEMA, VIDEO_PARAMS_SCHEMA, WATCH_SESSION_PARAMS_SCHEMA } from "./playbackSchemas";
+import {
+  BEAT_BODY_SCHEMA,
+  PLAYBACK_SCHEMA,
+  PREPARED_PLAYBACK_SCHEMA,
+  VIDEO_PARAMS_SCHEMA,
+  WATCH_SESSION_PARAMS_SCHEMA,
+} from "./playbackSchemas";
 import * as playbackService from "./playbackService";
 import { readWatchDevice } from "./watchDevice";
 
@@ -15,6 +21,14 @@ function _countryOf(request: FastifyRequest): string | null {
 }
 
 export const playbackRoutes: FastifyPluginAsyncZod = async function playbackRoutes(server) {
+  server.get(
+    "/playback/videos/:videoId/prepared",
+    { schema: { params: VIDEO_PARAMS_SCHEMA, response: dataReply(PREPARED_PLAYBACK_SCHEMA) } },
+    async function preparePlayback(request, reply) {
+      return sendData(reply, await playbackService.preparePlayback(request.params.videoId, request.session));
+    },
+  );
+
   server.post(
     "/playback/videos/:videoId/start",
     { schema: { params: VIDEO_PARAMS_SCHEMA, response: dataReply(PLAYBACK_SCHEMA) } },
