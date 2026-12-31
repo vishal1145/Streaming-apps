@@ -1,18 +1,16 @@
 "use client";
 
-import { usePlayFilm, usePrepareOnPoint } from "@/features/player";
-import { Still } from "@/shared/components/ui/Still";
+import { FilmCard, usePrepareOnPoint } from "@/features/player";
 import type { FilmListProps } from "../types/props";
 
 const _PICKS_SHOWN = 8;
 
 export function QuickPicks({ films }: FilmListProps) {
-  const playFilm = usePlayFilm();
   const prepareOnPoint = usePrepareOnPoint();
   if (films.length === 0) return <p className="text-soft">No films in this filter yet.</p>;
 
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))]">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(12rem,45%),1fr))] gap-3 sm:gap-4">
       {films.slice(0, _PICKS_SHOWN).map((film) => (
         <button
           key={film.id}
