@@ -2,7 +2,7 @@ import type { Category } from "@/entities/category";
 import { KIND_LABEL } from "@/entities/title";
 import type { TitleChange, TitleKind } from "@/entities/title";
 import type { VideoKind } from "@/entities/upload";
-import type { NewTitleDraft, TitleMode } from "../types/props";
+import type { NewTitleDraft, TitleMode, UploadFormInput, UploadFormState } from "../types/props";
 
 export const VIDEO_TYPES = ".mp4,.mov,.mkv,.m4v,.webm,video/*";
 
@@ -89,4 +89,38 @@ export function yearValidationError(isNewTitle: boolean, releaseYearText: string
 export function episodeValidationError(isEpisode: boolean, episodeText: string): string | undefined {
   if (!isEpisode || episodeText.trim().length === 0) return undefined;
   return parsePositiveInt(episodeText) === undefined ? "Enter a positive episode number." : undefined;
+}
+
+function _hasValidUploadTarget(input: UploadFormInput, isNewTitle: boolean, hasActiveTitle: boolean): boolean {
+  return isNewTitle ? input.draft.name.trim().length > 0 : hasActiveTitle;
+}
+
+function _isUploadReady(fileCount: number, takesOnlyOne: boolean, hasTarget: boolean, hasErrors: boolean): boolean {
+  if (fileCount === 0 || takesOnlyOne) return false;
+  return hasTarget && !hasErrors;
+}
+
+export function readUploadState(input: UploadFormInput): UploadFormState {
+  const activeTitle = input.titles.find((candidate) => candidate.id === input.selectedTitleId) ?? input.titles[0];
+  const isNewTitle = input.titleMode === "new" || input.titles.length === 0;
+  const effectiveKind = isNewTitle ? input.draft.kind : (activeTitle?.kind ?? "FILM");
+  const isSeries = effectiveKind === "SERIES";
+  const isEpisode = isSeries && !input.isTrailer;
+  const takesOnlyOne = input.fileCount > 1 && !isEpisode;
+  const yearError = yearValidationError(isNewTitle, input.draft.releaseYearText);
+  const episodeNumber = parsePositiveInt(input.episodeText);
+  const episodeError = episodeValidationError(isEpisode, input.episodeText);
+  const hasTarget = _hasValidUploadTarget(input, isNewTitle, activeTitle !== undefined);
+  const hasErrors = yearError !== undefined || episodeError !== undefined;
+  return {
+    activeTitle,
+    isNewTitle,
+    isSeries,
+    isEpisode,
+    takesOnlyOne,
+    yearError,
+    episodeNumber,
+    episodeError,
+    canSubmit: _isUploadReady(input.fileCount, takesOnlyOne, hasTarget, hasErrors),
+  };
 }

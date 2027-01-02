@@ -23,6 +23,7 @@ export function FilmCard({ film, place, frame, isOverlay = false, className }: F
       <button
         type="button"
         title={film.name}
+        {...prepareOnPoint(film)}
         onClick={() => playFilm(film)}
         className={classNames(
           "group/card drift-on-hover relative flex min-w-0 cursor-pointer flex-col justify-end overflow-hidden rounded-xl bg-black p-3 text-left text-white focus-visible:outline-2 focus-visible:outline-accent",
