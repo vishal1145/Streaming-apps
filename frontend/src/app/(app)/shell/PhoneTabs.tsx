@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SearchIcon } from "@/shared/components/icons/commonIcons";
 import { HomeIcon, MyListIcon } from "@/shared/components/icons/navigationIcons";
 import { APP_ROUTES } from "@/shared/constants/appRoutes";
 import type { PhoneTabsProps } from "../../types/props";
@@ -18,15 +17,11 @@ export function PhoneTabs({ onOpenList }: PhoneTabsProps) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Main" className="dimmable grid grid-cols-3 gap-0.5 rounded-2xl bg-panel p-1 sm:hidden">
+    <nav aria-label="Main" className="dimmable grid grid-cols-2 gap-1 rounded-2xl bg-panel p-1 sm:hidden">
       <Link href={APP_ROUTES.home} aria-current={_currentWhen(pathname === APP_ROUTES.home)} className={_TAB_CLASS}>
         <HomeIcon />
         Home
       </Link>
-      <label htmlFor="search-films" className={_TAB_CLASS}>
-        <SearchIcon />
-        Search
-      </label>
       {onOpenList ? (
         <button type="button" onClick={onOpenList} className={_TAB_CLASS}>
           <MyListIcon />

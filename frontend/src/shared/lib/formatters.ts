@@ -1,5 +1,21 @@
 const _SECONDS_PER_MINUTE = 60;
 const _SECONDS_PER_HOUR = 3600;
+const _SYMBOL_OR_SPACE = /[\s\p{P}\p{S}]/u;
+
+function _stripTrailingSymbols(text: string): string {
+  let end = text.length;
+  while (end > 0 && _SYMBOL_OR_SPACE.test(text[end - 1] ?? "")) end -= 1;
+  return text.slice(0, end);
+}
+
+export function shortenText(text: string, maxLength: number): string {
+  const trimmed = text.trim();
+  if (trimmed.length <= maxLength) return trimmed;
+  const shortened = trimmed.slice(0, maxLength);
+  const cutAt = trimmed[maxLength] === " " ? maxLength : shortened.lastIndexOf(" ");
+  const boundary = cutAt > 0 ? trimmed.slice(0, cutAt) : shortened;
+  return `${_stripTrailingSymbols(boundary)}\u00A0 .\u00A0.\u00A0.`;
+}
 
 function _twoDigits(amount: number): string {
   return String(amount).padStart(2, "0");

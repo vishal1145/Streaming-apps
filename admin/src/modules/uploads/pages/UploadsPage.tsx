@@ -13,6 +13,17 @@ export function UploadsPage() {
   const uploadsQuery = useUploads();
   const [searchParams] = useSearchParams();
   const [chosenFiles, setChosenFiles] = useState<readonly File[]>([]);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  function openWithFiles(files: readonly File[]) {
+    setChosenFiles(files);
+    setIsDialogOpen(true);
+  }
+
+  function closeDialog() {
+    setIsDialogOpen(false);
+    setChosenFiles([]);
+  }
 
   return (
     <PageColumns>
@@ -20,7 +31,7 @@ export function UploadsPage() {
         title="Uploads"
         description="A file uploads, gets checked, then converts one quality at a time. A video can go live when 720p is done."
       />
-      <DropZone onFiles={setChosenFiles} />
+      <DropZone onFiles={openWithFiles} onOpen={() => setIsDialogOpen(true)} />
       <QueryStateView query={uploadsQuery}>
         {(uploads) => (
           <>
@@ -37,11 +48,11 @@ export function UploadsPage() {
           </>
         )}
       </QueryStateView>
-      {chosenFiles.length > 0 ? (
+      {isDialogOpen ? (
         <UploadDialog
-          files={chosenFiles}
+          initialFiles={chosenFiles}
           firstTitleId={searchParams.get(TITLE_PARAMETER) ?? undefined}
-          onClose={() => setChosenFiles([])}
+          onClose={closeDialog}
         />
       ) : null}
     </PageColumns>

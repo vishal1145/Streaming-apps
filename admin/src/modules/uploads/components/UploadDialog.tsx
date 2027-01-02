@@ -1,33 +1,72 @@
 import { useState } from "react";
-import { useTitles } from "@/entities/title";
+import { useCategories } from "@/entities/category";
+import { useTitleActions, useTitles } from "@/entities/title";
 import { useUploadActions } from "@/entities/upload";
-import type { VideoKind } from "@/entities/upload";
-import { SelectField } from "@/shared/components/form/SelectField";
 import { Dialog } from "@/shared/components/overlay/Dialog";
 import { Button } from "@/shared/components/ui/Button";
-import { ChipGroup } from "@/shared/components/ui/ChipGroup";
-import type { UploadDialogProps } from "../types/props";
+import { buildTitleChange, createInitialDraft, readUploadState, readVideoKind } from "../lib/uploadOptions";
+import type { NewTitleDraft, TitleMode, UploadDialogProps } from "../types/props";
+import { DropZone } from "./DropZone";
+import { UploadTargetFields } from "./UploadTargetFields";
 
-export function UploadDialog({ files, firstTitleId, onClose }: UploadDialogProps) {
+export function UploadDialog({ initialFiles, firstTitleId, onClose }: UploadDialogProps) {
   const { data: titles = [] } = useTitles();
+  const { data: categories = [] } = useCategories();
+  const { create: createTitle, update: updateTitle } = useTitleActions();
   const { start } = useUploadActions();
-  const [titleId, setTitleId] = useState(firstTitleId);
+
+  const [files, setFiles] = useState<readonly File[]>(initialFiles);
+  const [titleMode, setTitleMode] = useState<TitleMode>(firstTitleId ? "existing" : "new");
+  const [selectedTitleId, setSelectedTitleId] = useState(firstTitleId ?? "");
+  const [createdTitleId, setCreatedTitleId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<NewTitleDraft>(createInitialDraft);
   const [isTrailer, setIsTrailer] = useState(false);
+  const [episodeText, setEpisodeText] = useState("");
 
-  const title = titles.find((candidate) => candidate.id === titleId) ?? titles[0];
-  const isSeries = title?.kind === "SERIES";
-  const mainKind: VideoKind = isSeries ? "EPISODE" : "FEATURE";
-  const takesOnlyOne = files.length > 1 && (isTrailer || !isSeries);
+  const state = readUploadState({
+    titles,
+    titleMode,
+    selectedTitleId,
+    draft,
+    isTrailer,
+    episodeText,
+    fileCount: files.length,
+  });
+  const isBusy = createTitle.isPending || updateTitle.isPending || start.isPending;
 
-  function startUploading() {
-    if (title === undefined) return;
-    start.mutate({ titleId: title.id, videoKind: isTrailer ? "TRAILER" : mainKind, files }, { onSuccess: onClose });
+  function patchDraft(patch: Partial<NewTitleDraft>) {
+    setDraft((current) => ({ ...current, ...patch }));
+  }
+
+  async function resolveTitleId(): Promise<string | undefined> {
+    if (!state.isNewTitle) return state.activeTitle?.id;
+    const titleId = createdTitleId ?? (await createTitle.mutateAsync({ name: draft.name.trim(), kind: draft.kind })).id;
+    setCreatedTitleId(titleId);
+    await updateTitle.mutateAsync({ titleId, change: buildTitleChange(draft, categories) });
+    return titleId;
+  }
+
+  async function startUploading() {
+    if (!state.canSubmit) return;
+    try {
+      const targetTitleId = await resolveTitleId();
+      if (targetTitleId === undefined) return;
+      await start.mutateAsync({
+        titleId: targetTitleId,
+        videoKind: readVideoKind(isTrailer, state.isSeries),
+        ...(state.isEpisode && state.episodeNumber !== undefined && { episodeNumber: state.episodeNumber }),
+        files,
+      });
+      onClose();
+    } catch {
+      return;
+    }
   }
 
   return (
     <Dialog
       isOpen
-      title="What is this video?"
+      title="Upload video"
       onClose={onClose}
       footer={
         <>
@@ -37,37 +76,35 @@ export function UploadDialog({ files, firstTitleId, onClose }: UploadDialogProps
           <Button
             type="button"
             tone="solid"
-            isBusy={start.isPending}
-            disabled={title === undefined || takesOnlyOne}
-            onClick={startUploading}
+            isBusy={isBusy}
+            disabled={!state.canSubmit}
+            onClick={() => void startUploading()}
           >
             Start uploading
           </Button>
         </>
       }
     >
-      <div className="flex flex-col gap-4">
-        <p className="font-semibold text-strong">{files.map((file) => file.name).join(", ")}</p>
-        {title === undefined ? (
-          <p>Create a title first, then add its video.</p>
-        ) : (
-          <SelectField
-            label="Title"
-            value={title.id}
-            onChange={(event) => setTitleId(event.target.value)}
-            options={titles.map(({ id, name }) => ({ value: id, label: name }))}
-          />
-        )}
-        <ChipGroup
-          label="Which part"
-          selected={isTrailer ? "trailer" : "main"}
-          onSelect={(part) => setIsTrailer(part === "trailer")}
-          options={[
-            { value: "main", label: isSeries ? "Next episode" : "The whole film" },
-            { value: "trailer", label: "Trailer" },
-          ]}
+      <div className="slim-scroll flex max-h-[68vh] flex-col gap-4 overflow-y-auto pr-1">
+        <DropZone isCompact onFiles={setFiles} />
+        {files.length > 0 ? (
+          <p className="font-semibold text-strong">{files.map((file) => file.name).join(", ")}</p>
+        ) : null}
+        {state.takesOnlyOne ? <p className="text-bad">Choose one file at a time for this.</p> : null}
+        <UploadTargetFields
+          titles={titles}
+          categories={categories}
+          titleMode={titleMode}
+          draft={draft}
+          isTrailer={isTrailer}
+          episodeText={episodeText}
+          state={state}
+          onTitleModeChange={setTitleMode}
+          onTitleSelect={setSelectedTitleId}
+          onDraftChange={patchDraft}
+          onTrailerChange={setIsTrailer}
+          onEpisodeChange={setEpisodeText}
         />
-        {takesOnlyOne ? <p className="text-bad">Choose one file at a time for this.</p> : null}
       </div>
     </Dialog>
   );

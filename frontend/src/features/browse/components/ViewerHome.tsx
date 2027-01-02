@@ -6,12 +6,10 @@ import { usePlaces } from "@/features/library";
 import { FilmCard } from "@/features/player";
 import { SectionHeading } from "@/shared/components/layout/SectionHeading";
 import { Chip } from "@/shared/components/ui/Chip";
-import { Skeleton } from "@/shared/components/ui/Skeleton";
-import { FEATURED_KIND, filmsInRow, SHELF_KINDS } from "../lib/homeShelves";
+import { filmsInRow, SHELF_KINDS } from "../lib/homeShelves";
 import { EVERYTHING_CHIP, VIEWER_CHIPS } from "../lib/viewerChips";
 import type { FilmListProps } from "../types/props";
 import { AppFootnote } from "./AppFootnote";
-import { FeaturedFilm } from "./FeaturedFilm";
 import { FilmCardRow } from "./FilmCardRow";
 import { QuickPicks } from "./QuickPicks";
 
@@ -19,19 +17,16 @@ const _RECOMMENDED_COUNT = 5;
 
 export function ViewerHome({ films }: FilmListProps) {
   const { places, lastPlaceIn } = usePlaces();
-  const { data: homeRows = [], isPending: areRowsLoading } = useHomeRows();
+  const { data: homeRows = [] } = useHomeRows();
   const [chip, setChip] = useState(EVERYTHING_CHIP);
 
-  const featuredRow = homeRows.find((row) => row.kind === FEATURED_KIND);
-  const featured = (featuredRow && filmsInRow(featuredRow, films)[0]) ?? films[0];
   const unfinished = places.filter((place) => !place.isFinished && place.positionSeconds > 0);
-  const recommended = films.filter((film) => film !== featured && lastPlaceIn(film.id) === undefined);
+  const recommended = films.filter((film) => lastPlaceIn(film.id) === undefined);
 
   return (
     <>
-      {areRowsLoading ? <Skeleton className="h-75" /> : null}
-      {!areRowsLoading && featured ? <FeaturedFilm film={featured} /> : null}
-      <div role="group" aria-label="Filter" className="mt-5.5 mb-3.5 flex flex-wrap gap-2">
+      <h1 className="sr-only">Kissa Originals home</h1>
+      <div role="group" aria-label="Filter" className="mb-3.5 flex flex-wrap gap-2">
         {VIEWER_CHIPS.map((choice) => (
           <Chip key={choice.label} label={choice.label} isPressed={choice === chip} onPress={() => setChip(choice)} />
         ))}

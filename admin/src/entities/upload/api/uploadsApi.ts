@@ -7,9 +7,15 @@ export async function fetchUploads(): Promise<readonly Upload[]> {
   return uploads.map((upload) => ({ ...upload, isPaused: upload.stage === "RECEIVING" && !isSending(upload.id) }));
 }
 
-export async function startUploads({ titleId, videoKind, files }: NewUpload): Promise<void> {
+export async function startUploads({ titleId, videoKind, episodeNumber, files }: NewUpload): Promise<void> {
   for (const file of files) {
-    const wanted = { titleId, videoKind, fileName: file.name, sizeBytes: file.size };
+    const wanted = {
+      titleId,
+      videoKind,
+      ...(episodeNumber !== undefined && { episodeNumber }),
+      fileName: file.name,
+      sizeBytes: file.size,
+    };
     const { uploadId } = await api.post("/admin/uploads", { body: wanted });
     sendFile({ uploadId, file });
   }

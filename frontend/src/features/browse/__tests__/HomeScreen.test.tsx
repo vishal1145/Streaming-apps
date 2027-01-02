@@ -78,7 +78,9 @@ describe("HomeScreen", () => {
 
   it("opens the film for a signed-in viewer", async () => {
     renderAsViewer(<HomeScreen />);
-    fireEvent.click(await screen.findByRole("button", { name: "Watch now" }));
+    const [firstMatch] = await screen.findAllByRole("button", { name: /^Tea Hill\b/ });
+    if (firstMatch === undefined) throw new Error("Expected a Tea Hill card");
+    fireEvent.click(firstMatch);
 
     expect(push).toHaveBeenCalledWith("/watch/tea-hill");
   });

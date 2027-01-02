@@ -4,6 +4,11 @@ export type Upload = DataOf<"/admin/uploads">[number] & Readonly<{ isPaused: boo
 
 export type VideoKind = BodyOf<"/admin/uploads", "post">["videoKind"];
 
-export type NewUpload = Readonly<{ titleId: string; videoKind: VideoKind; files: readonly File[] }>;
+export type NewUpload = Readonly<{
+  titleId: string;
+  videoKind: VideoKind;
+  episodeNumber?: number;
+  files: readonly File[];
+}>;
 
 export type FileForUpload = Readonly<{ uploadId: string; file: File }>;
