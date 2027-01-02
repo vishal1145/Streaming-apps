@@ -19,10 +19,10 @@ describe("shared lib", () => {
   it("shortens long text cleanly without trailing symbols", () => {
     expect(shortenText("Test Film", 38)).toBe("Test Film");
     expect(shortenText("LAAVAN (Music Video) Jasmine Sandlas _ Mofusion _ Pro", 38)).toBe(
-      "LAAVAN (Music Video) Jasmine Sandlas .\u00A0.\u00A0.",
+      "LAAVAN (Music Video) Jasmine Sandlas\u00A0 .\u00A0.\u00A0.",
     );
-    expect(shortenText("Hello world foo", 11)).toBe("Hello world .\u00A0.\u00A0.");
-    expect(shortenText("OneSuperLongWordWithoutSpaces", 10)).toBe("OneSuperLo .\u00A0.\u00A0.");
+    expect(shortenText("Hello world foo", 11)).toBe("Hello world\u00A0 .\u00A0.\u00A0.");
+    expect(shortenText("OneSuperLongWordWithoutSpaces", 10)).toBe("OneSuperLo\u00A0 .\u00A0.\u00A0.");
   });
 
   it("reads initials from a name", () => {
